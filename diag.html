@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>發音診斷 · 多益學習平台</title>
+<style>
+  :root{ --ink:#1c2321; --line:#d8ded9; --g:#2e6b5e; }
+  *{ box-sizing:border-box; -webkit-text-size-adjust:100%; }
+  body{ margin:0; padding:16px 14px 48px; font:15px/1.6 -apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;
+        color:var(--ink); background:#f7f9f8; }
+  h1{ font-size:19px; margin:0 0 4px; }
+  p.sub{ margin:0 0 18px; color:#5c6b66; font-size:13px; }
+  section{ background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:0 0 12px; }
+  h2{ font-size:14px; margin:0 0 8px; color:var(--g); letter-spacing:.02em; }
+  table{ border-collapse:collapse; width:100%; font-size:13px; }
+  td{ padding:3px 0; vertical-align:top; }
+  td:first-child{ color:#5c6b66; width:42%; padding-right:10px; }
+  td:last-child{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-all; }
+  .yes{ color:#17795e; font-weight:600; } .no{ color:#b4231d; font-weight:600; }
+  button{ display:block; width:100%; padding:15px 12px; margin:8px 0 0; font-size:16px; font-weight:600;
+          color:#fff; background:var(--g); border:0; border-radius:9px; cursor:pointer;
+          -webkit-appearance:none; touch-action:manipulation; }
+  button.alt{ background:#4a5a55; } button.ghost{ background:#fff; color:#5c6b66; border:1px solid var(--line); font-weight:500; }
+  button:active{ opacity:.75; }
+  #log{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; line-height:1.55;
+        white-space:pre-wrap; word-break:break-all; margin:0; }
+  #log .t{ color:#8a9793; } #log .ok{ color:#17795e; } #log .bad{ color:#b4231d; } #log .hi{ color:#8a5a00; }
+  ol{ margin:6px 0 0; padding-left:20px; font-size:13px; color:#5c6b66; }
+  li{ margin:3px 0; }
+</style>
+</head>
+<body>
+<h1>發音診斷</h1>
+<p class="sub">依序點下面三顆按鈕，把畫面最底下的「紀錄」整段截圖給我。</p>
+
+<section>
+  <h2>一、裝置</h2>
+  <table id="env"></table>
+</section>
+
+<section>
+  <h2>二、API 與語音清單</h2>
+  <table id="api"></table>
+</section>
+
+<section>
+  <h2>三、測試</h2>
+  <button id="b1" class="alt">① 嗶一聲（測喇叭／靜音鍵，不用語音合成）</button>
+  <button id="b2">② 唸 "hello"（系統預設語音）</button>
+  <button id="b3">③ 唸 "hello"（指定 en-US 語音）</button>
+  <button id="b4" class="ghost">清除紀錄</button>
+  <ol>
+    <li>① 沒聲音 → 是音量或 iPhone 側邊靜音鍵，跟程式無關</li>
+    <li>① 有、②③ 沒有 → 語音合成本身的問題</li>
+  </ol>
+</section>
+
+<section>
+  <h2>四、紀錄</h2>
+  <div id="log">（還沒有紀錄）</div>
+</section>
+
+<script>
+var synth = window.speechSynthesis;
+var logEl = document.getElementById('log');
+var t0 = Date.now(), lines = [];
+
+function esc(s){ return String(s).replace(/[&<>]/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[m]; }); }
+function log(msg, cls){
+  var ms = ('    ' + (Date.now() - t0)).slice(-5);
+  lines.push('<span class="t">+' + ms + 'ms</span>  <span class="' + (cls||'') + '">' + esc(msg) + '</span>');
+  logEl.innerHTML = lines.join('\n');
+}
+function snap(tag){
+  if(!synth){ return; }
+  log(tag + ' → speaking=' + synth.speaking + ' pending=' + synth.pending + ' paused=' + synth.paused, 'hi');
+}
+function row(tbl, k, v, cls){
+  var tr = document.createElement('tr');
+  var a = document.createElement('td'); a.textContent = k;
+  var b = document.createElement('td'); b.textContent = v; if(cls) b.className = cls;
+  tr.appendChild(a); tr.appendChild(b); document.getElementById(tbl).appendChild(tr);
+}
+function yn(v){ return v ? '有' : '沒有'; }
+
+/* ---- 一、裝置 ---- */
+var IOS = /iP(hone|od|ad)/.test(navigator.userAgent)
+       || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+row('env', 'User-Agent', navigator.userAgent);
+row('env', 'platform', navigator.platform || '(無)');
+row('env', 'maxTouchPoints', String(navigator.maxTouchPoints));
+row('env', '程式判定為 iOS', IOS ? '是' : '否', IOS ? 'yes' : '');
+row('env', '頁面網址', location.href);
+row('env', '在 iframe 裡', window.top !== window.self ? '是' : '否');
+
+/* ---- 二、API ---- */
+var hasSynth = !!synth, hasUtter = typeof SpeechSynthesisUtterance !== 'undefined';
+var AC = window.AudioContext || window.webkitAudioContext;
+row('api', 'speechSynthesis', yn(hasSynth), hasSynth ? 'yes' : 'no');
+row('api', 'SpeechSynthesisUtterance', yn(hasUtter), hasUtter ? 'yes' : 'no');
+row('api', 'AudioContext', yn(!!AC), AC ? 'yes' : 'no');
+
+var voiceRow = null;
+function showVoices(why){
+  var all = synth ? (synth.getVoices() || []) : [];
+  var en = all.filter(function(v){ return /^en[-_]?/i.test(v.lang); });
+  var txt = all.length + ' 個，其中英文 ' + en.length + ' 個';
+  if(!voiceRow){
+    voiceRow = document.createElement('tr');
+    var a = document.createElement('td'); a.textContent = '語音數量';
+    var b = document.createElement('td'); b.id = 'vcount';
+    voiceRow.appendChild(a); voiceRow.appendChild(b);
+    document.getElementById('api').appendChild(voiceRow);
+  }
+  var cell = document.getElementById('vcount');
+  cell.textContent = txt;
+  cell.className = all.length ? 'yes' : 'no';
+  if(why) log('語音清單(' + why + ')：' + txt, all.length ? 'ok' : 'bad');
+  if(en.length && why){
+    en.slice(0, 8).forEach(function(v){
+      log('   · ' + v.name + ' [' + v.lang + ']' + (v.localService ? ' 本機' : ' 遠端') + (v['default'] ? ' 預設' : ''));
+    });
+  }
+  return en;
+}
+showVoices('載入時');
+if(hasSynth){
+  try{ synth.addEventListener('voiceschanged', function(){ showVoices('voiceschanged'); }); }
+  catch(e){ synth.onvoiceschanged = function(){ showVoices('voiceschanged'); }; }
+}
+log('頁面載入完成。IOS=' + IOS + ' / speechSynthesis=' + yn(hasSynth));
+snap('初始狀態');
+
+/* ---- ① 嗶一聲：完全不經過語音合成 ---- */
+document.getElementById('b1').onclick = function(){
+  log('─── ① 嗶一聲 ───');
+  if(!AC){ log('這個瀏覽器沒有 AudioContext', 'bad'); return; }
+  try{
+    var ctx = new AC();
+    log('AudioContext 建立後 state=' + ctx.state, ctx.state === 'running' ? 'ok' : 'hi');
+    var go = function(){
+      log('resume 後 state=' + ctx.state, ctx.state === 'running' ? 'ok' : 'bad');
+      var osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.value = 440;
+      g.gain.value = 0.25;
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start();
+      setTimeout(function(){
+        osc.stop();
+        log('嗶聲播放完畢（有沒有聽到？）', 'ok');
+      }, 600);
+    };
+    if(ctx.state === 'suspended' && ctx.resume){ ctx.resume().then(go)['catch'](function(e){ log('resume 失敗：' + e, 'bad'); }); }
+    else { go(); }
+  }catch(e){ log('嗶聲失敗：' + e, 'bad'); }
+};
+
+/* ---- ②③ 語音合成 ---- */
+function speakTest(useVoice){
+  log('─── ' + (useVoice ? '③ 指定 en-US 語音' : '② 系統預設語音') + ' ───');
+  if(!hasSynth || !hasUtter){ log('這個瀏覽器沒有語音合成 API', 'bad'); return; }
+  snap('speak 之前');
+
+  var u = new SpeechSynthesisUtterance('hello');
+  u.rate = 1; u.pitch = 1; u.volume = 1;
+
+  if(useVoice){
+    var en = (synth.getVoices() || []).filter(function(v){ return /^en[-_]?us/i.test(v.lang); });
+    if(!en.length) en = (synth.getVoices() || []).filter(function(v){ return /^en[-_]?/i.test(v.lang); });
+    if(en.length){ u.voice = en[0]; u.lang = en[0].lang; log('使用語音：' + en[0].name + ' [' + en[0].lang + ']'); }
+    else { log('找不到任何英文語音，改用系統預設', 'bad'); u.lang = 'en-US'; }
+  } else {
+    u.lang = 'en-US';
+    log('不指定 voice，只設 lang=en-US');
+  }
+
+  var started = false, s0 = Date.now();
+  u.onstart = function(){ started = true; log('onstart（引擎真的開始唸了）', 'ok'); };
+  u.onend   = function(){ log('onend　 開始過=' + started + ' 歷時=' + (Date.now() - s0) + 'ms',
+                             started ? 'ok' : 'bad'); snap('onend 當下'); };
+  u.onerror = function(ev){ log('onerror error=' + ((ev && ev.error) || '(未提供)'), 'bad'); };
+  u.onboundary = function(){ log('onboundary（正在逐字唸）', 'ok'); };
+
+  try{
+    synth.speak(u);
+    log('speak() 已送出，沒有丟出例外');
+  }catch(e){
+    log('speak() 丟出例外：' + e, 'bad'); return;
+  }
+  snap('speak 之後');
+  setTimeout(function(){
+    if(!started){ log('1.5 秒後仍然沒有 onstart → 這次是啞的', 'bad'); snap('1.5 秒後'); }
+  }, 1500);
+}
+document.getElementById('b2').onclick = function(){ speakTest(false); };
+document.getElementById('b3').onclick = function(){ speakTest(true); };
+document.getElementById('b4').onclick = function(){ lines = []; logEl.textContent = '（已清除）'; t0 = Date.now(); };
+</script>
+</body>
+</html>
