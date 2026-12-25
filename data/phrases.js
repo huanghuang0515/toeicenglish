@@ -1,0 +1,147 @@
+// 片語資料庫：24 週，每週 5 個多益高頻片語
+window.PHRASES = [
+/* W1 */
+{p:"be in charge of",kk:"[bi ɪn tʃɑrdʒ ɑv]",zh:"負責、主管",wk:1,lv:1,ex:"Ms. Lee is in charge of the new product line.",exzh:"李小姐負責新的產品線。",note:"後面接名詞或動名詞。相關：be responsible for（對…負責）、take charge of（接手負責）。注意 in charge of（負責某事）↔ in the charge of（由某人掌管），多一個 the 意思就反過來。"},
+{p:"fill out / fill in",kk:"[fɪl aʊt]",zh:"填寫（表格）",wk:1,lv:1,ex:"Please fill out this form before the interview.",exzh:"面試前請先填寫這份表格。",note:"美式多用 fill out，英式多用 fill in。受詞若是代名詞要放中間：fill it out（✓）/ fill out it（✗）── 這是分離式片語動詞規則，多益常考。"},
+{p:"drop by / stop by",kk:"[drɑp baɪ]",zh:"順道造訪",wk:1,lv:1,ex:"Feel free to drop by my office this afternoon.",exzh:"今天下午歡迎順道來我辦公室。",note:"多益 Part 2、Part 3 口語高頻。drop by + 地點（不加介系詞）。同義 come by、swing by。"},
+{p:"as soon as possible",kk:"[æz sun æz ˈpɑsəbl̩]",zh:"盡快",wk:1,lv:1,ex:"Please send the revised file as soon as possible.",exzh:"請盡快寄出修改後的檔案。",note:"縮寫 ASAP。商業書信同義表達：at your earliest convenience（更有禮貌）、without delay、promptly。"},
+{p:"be out of the office",kk:"[bi aʊt ɑv ðə ˈɔfɪs]",zh:"不在辦公室、外出",wk:1,lv:1,ex:"She will be out of the office until Thursday.",exzh:"她到週四前都不在辦公室。",note:"自動回覆信固定語。相關：on a business trip（出差中）、on leave（休假中）、in a meeting（開會中）、away from one's desk（暫時離座）。"},
+/* W2 */
+{p:"apply for",kk:"[əˈplaɪ fɔr]",zh:"申請、應徵",wk:2,lv:1,ex:"He applied for the assistant manager position.",exzh:"他應徵了副理的職位。",note:"apply for + 職位／許可（申請某事物）、apply to + 公司／機構（向某單位申請）。兩個介系詞多益都考。"},
+{p:"be familiar with",kk:"[bi fəˈmɪljɚ wɪð]",zh:"熟悉…",wk:2,lv:1,ex:"Applicants should be familiar with spreadsheet software.",exzh:"應徵者應熟悉試算表軟體。",note:"介系詞陷阱：be familiar with sth.（某人熟悉某事）↔ be familiar to sb.（某事為某人所熟知）。主詞換了介系詞就換。"},
+{p:"look for",kk:"[lʊk fɔr]",zh:"尋找",wk:2,lv:1,ex:"We are looking for a candidate with export experience.",exzh:"我們正在找有出口經驗的人選。",note:"look 系列片語一次記：look for（尋找）、look into（調查）、look after（照顧）、look over（瀏覽檢查）、look up（查詢）、look forward to（期待）。"},
+{p:"on behalf of",kk:"[ɑn bɪˈhæf ɑv]",zh:"代表…",wk:2,lv:2,ex:"On behalf of the whole team, thank you for your support.",exzh:"謹代表全體團隊，感謝您的支持。",note:"致詞、商業書信開頭固定語。也可寫成 on sb.'s behalf。"},
+{p:"take over",kk:"[tek ˈovɚ]",zh:"接手、接管",wk:2,lv:2,ex:"Mr. Wu will take over the project next month.",exzh:"吳先生下個月將接手這個專案。",note:"take over（接管職務／公司）、takeover（n. 併購）。相關：step down（卸任）、fill in for sb.（暫代某人）、cover for sb.（幫某人代班）。"},
+/* W3 */
+{p:"put off",kk:"[pʊt ɔf]",zh:"延後、拖延",wk:3,lv:2,ex:"Let's put off the discussion until next week.",exzh:"我們把討論延到下週吧。",note:"= postpone。後接動名詞：put off making a decision。分離式片語：put it off（✓）。"},
+{p:"be scheduled for",kk:"[bi ˈskɛdʒuld fɔr]",zh:"排定於（時間）",wk:3,lv:2,ex:"The audit is scheduled for the first week of April.",exzh:"稽核排定在四月第一週。",note:"be scheduled for + 時間點（排定於）、be scheduled to V（預定要做某事）。多益公告與行程信件高頻。"},
+{p:"get together",kk:"[ɡɛt təˈɡɛðɚ]",zh:"聚會、碰面",wk:3,lv:1,ex:"Let's get together after the presentation.",exzh:"簡報結束後我們碰個面吧。",note:"名詞寫成 get-together（小型聚會）。Part 2 常見邀約句型：Why don't we…? / How about…? / Let's…。"},
+{p:"go over",kk:"[ɡo ˈovɚ]",zh:"檢視、複習",wk:3,lv:2,ex:"Let's go over the agenda one more time.",exzh:"我們再把議程過一遍。",note:"= review、run through、look over。多益會議情境高頻。"},
+{p:"in person",kk:"[ɪn ˈpɝsn̩]",zh:"親自、當面",wk:3,lv:2,ex:"The documents must be signed in person.",exzh:"文件必須親自簽署。",note:"in person（親自）↔ remotely / virtually / online（遠端）。相關：in writing（以書面）、by phone（以電話）。"},
+/* W4 */
+{p:"be based in",kk:"[bi best ɪn]",zh:"總部設於、駐點於",wk:4,lv:2,ex:"The firm is based in Vancouver with offices in Asia.",exzh:"該公司總部設於溫哥華，並在亞洲設有辦公室。",note:"be based in + 城市／國家。延伸 be based on（以…為基礎）── 介系詞一換意思就不同。"},
+{p:"be made up of",kk:"[bi med ʌp ɑv]",zh:"由…組成",wk:4,lv:2,ex:"The committee is made up of five department heads.",exzh:"委員會由五位部門主管組成。",note:"同義：consist of（主動，不可用被動）、be composed of、comprise。注意 consist of 不能寫成 be consisted of（✗）── 多益經典錯誤。"},
+{p:"specialize in",kk:"[ˈspɛʃəˌlaɪz ɪn]",zh:"專門從事、專精於",wk:4,lv:2,ex:"The agency specializes in corporate branding.",exzh:"這家代理商專精於企業品牌設計。",note:"介系詞固定用 in。名詞 specialty（專長、招牌菜）、specialist（專家）。"},
+{p:"carry out",kk:"[ˈkærɪ aʊt]",zh:"執行、實施",wk:4,lv:2,ex:"The team carried out a survey of 500 customers.",exzh:"團隊對 500 位顧客進行了調查。",note:"= conduct、perform、implement。常搭配 research、survey、inspection、plan。"},
+{p:"around the clock",kk:"[əˈraʊnd ðə klɑk]",zh:"全天候、日夜不停",wk:4,lv:3,ex:"Our support team works around the clock.",exzh:"我們的客服團隊全天候運作。",note:"= 24/7（twenty-four seven）。相關時間片語：from time to time（偶爾）、in no time（很快）、ahead of time（提早）。"},
+/* W5 */
+{p:"get back to",kk:"[ɡɛt bæk tu]",zh:"稍後回覆（某人）",wk:5,lv:1,ex:"I'll get back to you with the figures tomorrow.",exzh:"我明天會把數字回覆給你。",note:"多益 Part 2、Part 3 超高頻。相關：follow up with（後續聯絡）、touch base with（簡短聯繫）、keep sb. posted（隨時告知進度）。"},
+{p:"be out of order",kk:"[bi aʊt ɑv ˈɔrdɚ]",zh:"故障、不能使用",wk:5,lv:1,ex:"The copier on the third floor is out of order.",exzh:"三樓的影印機故障了。",note:"= broken、not working、out of service。多益辦公室情境常見告示用語。"},
+{p:"attach to",kk:"[əˈtætʃ tu]",zh:"把…附在",wk:5,lv:1,ex:"Please attach the signed form to your reply.",exzh:"請把簽好的表格附在回信中。",note:"attach A to B。郵件常用句：Attached please find… / Please find attached…（附件請見…）。"},
+{p:"in regard to",kk:"[ɪn rɪˈɡɑrd tu]",zh:"關於",wk:5,lv:2,ex:"I am writing in regard to your recent inquiry.",exzh:"謹此來信說明有關您近期的詢問。",note:"商業書信開頭片語：in regard to / with regard to / regarding / concerning / with reference to 都可互換。注意是 regard 不是 regards。"},
+{p:"be tied up",kk:"[bi taɪd ʌp]",zh:"忙得抽不開身",wk:5,lv:2,ex:"I'm tied up in meetings all morning.",exzh:"我整個早上都忙著開會。",note:"Part 2 婉拒邀約的高頻說法。同義：be swamped（忙翻）、have my hands full、be caught up in。"},
+/* W6 */
+{p:"place an order",kk:"[ples ən ˈɔrdɚ]",zh:"下訂單",wk:6,lv:1,ex:"We placed an order for 200 units last Friday.",exzh:"我們上週五訂了 200 台。",note:"place an order for + 商品。相關：cancel / confirm / process an order（取消／確認／處理訂單）、back order（缺貨待出）。"},
+{p:"be out of stock",kk:"[bi aʊt ɑv stɑk]",zh:"缺貨",wk:6,lv:1,ex:"The blue model is temporarily out of stock.",exzh:"藍色款暫時缺貨。",note:"out of stock（缺貨）↔ in stock（有貨）。相關：restock（補貨）、back-ordered（已下單待補）、discontinued（停產）。"},
+{p:"on sale / for sale",kk:"[ɑn sel]",zh:"特價中／待售",wk:6,lv:2,ex:"All winter items are on sale through Sunday.",exzh:"所有冬季商品特價到週日。",note:"多益經典陷阱：on sale＝特價中（美式）；for sale＝出售中。The house is for sale.（房子要賣）≠ on sale（打折）。"},
+{p:"free of charge",kk:"[fri ɑv tʃɑrdʒ]",zh:"免費",wk:6,lv:2,ex:"Delivery is free of charge for orders over 50 dollars.",exzh:"訂單滿 50 美元免運費。",note:"= at no cost、complimentary、on the house。相關：at a discount（折扣價）、at no extra charge（不另加價）。"},
+{p:"in bulk",kk:"[ɪn bʌlk]",zh:"大量地、散裝地",wk:6,lv:2,ex:"Restaurants usually buy ingredients in bulk.",exzh:"餐廳通常大量採購食材。",note:"buy / order in bulk（大量採購）。相關 wholesale（批發）、unit price（單價）、bulk discount（大宗折扣）。"},
+/* W7 */
+{p:"be due to",kk:"[bi du tu]",zh:"由於；預定要",wk:7,lv:2,ex:"The delay was due to severe weather.",exzh:"延誤是因為惡劣天氣。",note:"be due to + 名詞＝由於；be due to + 原形動詞＝預定要。這兩種用法的差別是 Part 5 高頻考點。"},
+{p:"keep track of",kk:"[kip træk ɑv]",zh:"掌握、追蹤",wk:7,lv:2,ex:"This app helps you keep track of your shipments.",exzh:"這款 App 幫你掌握貨件動態。",note:"keep track of（持續掌握）↔ lose track of（搞不清楚、失去掌握）。相關 keep tabs on（密切注意）。"},
+{p:"pick up",kk:"[pɪk ʌp]",zh:"領取、接（人）",wk:7,lv:1,ex:"Could you pick up the package at the front desk?",exzh:"你可以到櫃檯領包裹嗎？",note:"一詞多義：領取、接送、學會（pick up a language）、好轉（Sales picked up）。名詞 pickup（取件、自取）。"},
+{p:"on time / in time",kk:"[ɑn taɪm]",zh:"準時／及時",wk:7,lv:2,ex:"The shipment arrived on time despite the storm.",exzh:"儘管有暴風雨，貨件仍準時抵達。",note:"多益經典對比：on time＝準時（照表定時間）；in time＝及時（趕得及、還來得及）。We arrived in time to catch the train.（及時趕上火車。）"},
+{p:"account for",kk:"[əˈkaʊnt fɔr]",zh:"佔（比例）；說明原因",wk:7,lv:3,ex:"Exports account for 60 percent of total sales.",exzh:"出口佔總銷售額的六成。",note:"兩義皆為多益高頻：佔比（= make up）與解釋原因（= explain）。圖表題幾乎必備。"},
+/* W8 */
+{p:"deal with",kk:"[dil wɪð]",zh:"處理、應付",wk:8,lv:1,ex:"Our team deals with customer complaints daily.",exzh:"我們團隊每天處理客訴。",note:"= handle、address、cope with、attend to。注意 deal with 後面可接人或事。"},
+{p:"be satisfied with",kk:"[bi ˈsætɪsˌfaɪd wɪð]",zh:"對…滿意",wk:8,lv:1,ex:"Most clients were satisfied with the outcome.",exzh:"多數客戶對結果感到滿意。",note:"情緒形容詞 + 介系詞一次記：be satisfied with、be pleased with、be disappointed with / in、be concerned about、be interested in。"},
+{p:"make up for",kk:"[mek ʌp fɔr]",zh:"彌補",wk:8,lv:2,ex:"We offered a voucher to make up for the delay.",exzh:"我們提供折價券來彌補延誤。",note:"三字片語，受詞放最後。相關：compensate for、make amends for。別和 make up（組成；化妝；編造）混淆。"},
+{p:"in the event of",kk:"[ɪn ðɪ ɪˈvɛnt ɑv]",zh:"萬一、如果發生",wk:8,lv:3,ex:"In the event of cancellation, a full refund will be issued.",exzh:"若取消，將全額退款。",note:"後接名詞；後接子句時用 in the event that。告示與條款常見，同義 in case of。"},
+{p:"at no extra cost",kk:"[æt no ˈɛkstrə kɔst]",zh:"不另收費",wk:8,lv:2,ex:"Gift wrapping is available at no extra cost.",exzh:"禮品包裝不另收費。",note:"= at no additional charge。客服補償信常用，常與 as a gesture of goodwill（以示誠意）、as a courtesy 搭配。"},
+/* W9 */
+{p:"appeal to",kk:"[əˈpil tu]",zh:"吸引；訴諸",wk:9,lv:2,ex:"The redesign is meant to appeal to younger buyers.",exzh:"這次改版旨在吸引年輕買家。",note:"名詞 appeal（吸引力）、形容詞 appealing（吸引人的）。行銷文章高頻。"},
+{p:"stand out",kk:"[stænd aʊt]",zh:"突出、脫穎而出",wk:9,lv:2,ex:"The packaging helps the product stand out on shelves.",exzh:"包裝讓產品在貨架上更顯眼。",note:"形容詞 outstanding（傑出的；未付清的）── 後者在帳務情境指「未繳款」，多益兩義都考。"},
+{p:"come up with",kk:"[kʌm ʌp wɪð]",zh:"想出（點子）",wk:9,lv:2,ex:"The intern came up with a clever slogan.",exzh:"實習生想出了一句很妙的標語。",note:"三字片語，不可分離。相關：come up（出現、發生）、come across（偶然發現）、come down to（歸結為）。"},
+{p:"word of mouth",kk:"[wɝd ɑv maʊθ]",zh:"口碑、口耳相傳",wk:9,lv:3,ex:"The shop grew mainly by word of mouth.",exzh:"這家店主要靠口碑成長。",note:"by word of mouth（靠口耳相傳）。行銷相關：brand loyalty（品牌忠誠度）、market share（市占率）、target audience（目標客群）。"},
+{p:"be aimed at",kk:"[bi emd æt]",zh:"針對、以…為目標",wk:9,lv:2,ex:"The campaign is aimed at first-time buyers.",exzh:"這波活動針對首購族。",note:"= be geared toward、be designed for、be intended for。多益廣告文案常見。"},
+/* W10 */
+{p:"break even",kk:"[brek ˈivn̩]",zh:"損益兩平",wk:10,lv:3,ex:"The café expects to break even within a year.",exzh:"這家咖啡廳預計一年內達到損益兩平。",note:"名詞寫成 break-even point（損益平衡點）。相關：turn a profit（轉虧為盈）、operate at a loss（虧損經營）。"},
+{p:"close a deal",kk:"[kloz ə dil]",zh:"成交、談成生意",wk:10,lv:2,ex:"They closed the deal after three rounds of talks.",exzh:"經過三輪談判他們談成了這筆生意。",note:"相關：strike a deal（達成協議）、seal the deal（敲定）、call off a deal（取消交易）。"},
+{p:"in demand",kk:"[ɪn dɪˈmænd]",zh:"搶手的、需求大的",wk:10,lv:2,ex:"Bilingual staff are in high demand.",exzh:"雙語人才需求很高。",note:"in demand（搶手）vs. on demand（隨選、依要求）── 只差一個介系詞，多益愛考。video on demand（隨選視訊）。"},
+{p:"compared with / to",kk:"[kəmˈpɛrd wɪð]",zh:"與…相比",wk:10,lv:2,ex:"Compared with last year, sales rose 12 percent.",exzh:"與去年相比，銷售成長了 12%。",note:"圖表題必備。相關比較表達：in contrast to（相較之下）、relative to（相對於）、as opposed to（而非）。"},
+{p:"on average",kk:"[ɑn ˈævərɪdʒ]",zh:"平均而言",wk:10,lv:2,ex:"On average, each store serves 300 customers a day.",exzh:"平均來說，每家店每天服務 300 位顧客。",note:"統計片語組：on average（平均）、at most（最多）、at least（至少）、up to（最多達）、as many as（多達）。"},
+/* W11 */
+{p:"cut costs",kk:"[kʌt kɔsts]",zh:"削減成本",wk:11,lv:2,ex:"The firm cut costs by consolidating two offices.",exzh:"公司藉由合併兩個辦公室削減成本。",note:"相關：reduce expenses、trim the budget、tighten spending。反向：invest in、allocate funds to。"},
+{p:"be in the red / in the black",kk:"[bi ɪn ðə rɛd]",zh:"虧損／獲利",wk:11,lv:3,ex:"After two tough years, the company is finally in the black.",exzh:"歷經兩年艱困後，公司終於轉為獲利。",note:"源自記帳用紅筆記赤字。in the red＝虧損、in the black＝有盈餘。多益財經閱讀偶爾出現。"},
+{p:"take into account",kk:"[tek ˈɪntu əˈkaʊnt]",zh:"把…列入考量",wk:11,lv:3,ex:"The forecast takes seasonal demand into account.",exzh:"這份預測已把季節性需求列入考量。",note:"可拆開：take sth. into account 或 take into account sth.。同義 take sth. into consideration、factor in。"},
+{p:"on a tight budget",kk:"[ɑn ə taɪt ˈbʌdʒɪt]",zh:"預算吃緊",wk:11,lv:2,ex:"We're on a tight budget this quarter.",exzh:"我們這季預算很吃緊。",note:"相關：under budget（低於預算）、over budget（超支）、cost-effective（符合成本效益的）、within one's means（量入為出）。"},
+{p:"set aside",kk:"[sɛt əˈsaɪd]",zh:"撥出、保留",wk:11,lv:2,ex:"The company set aside 1 million dollars for training.",exzh:"公司撥出一百萬美元用於訓練。",note:"set aside money / time（撥出金錢或時間）。相關：put aside、earmark（專款指定）、allocate。"},
+/* W12 */
+{p:"pay off",kk:"[pe ɔf]",zh:"還清；有回報",wk:12,lv:2,ex:"Their patience finally paid off.",exzh:"他們的耐心終於有了回報。",note:"兩義：pay off a loan（還清貸款）、effort pays off（努力有回報）。名詞 payoff（回報）。"},
+{p:"in installments",kk:"[ɪn ɪnˈstɔlmənts]",zh:"分期付款",wk:12,lv:3,ex:"You may pay in twelve monthly installments.",exzh:"您可以分十二期月付。",note:"installment（分期的一期）≠ installation（安裝）。pay in full（一次付清）↔ pay in installments。"},
+{p:"open an account",kk:"[ˈopən ən əˈkaʊnt]",zh:"開戶",wk:12,lv:1,ex:"You'll need two forms of ID to open an account.",exzh:"開戶需要兩種身分證件。",note:"銀行情境組：open / close an account（開戶／結清）、savings account（儲蓄帳戶）、checking account（支票帳戶）、account balance（餘額）。"},
+{p:"subject to",kk:"[ˈsʌbdʒɪkt tu]",zh:"須經…、受制於",wk:12,lv:3,ex:"All prices are subject to change without notice.",exzh:"所有價格可能隨時變動，恕不另行通知。",note:"條款固定語。subject to change / approval / availability（可能變動／須經核准／視供應狀況而定）── 多益閱讀小字常出現。"},
+{p:"in the long run",kk:"[ɪn ðə lɔŋ rʌn]",zh:"長期來看",wk:12,lv:2,ex:"Energy-efficient equipment saves money in the long run.",exzh:"節能設備長期來看能省錢。",note:"↔ in the short term（短期內）。相關：over time（隨時間推移）、down the road（將來）。"},
+/* W13 */
+{p:"comply with",kk:"[kəmˈplaɪ wɪð]",zh:"遵守",wk:13,lv:2,ex:"All suppliers must comply with the safety code.",exzh:"所有供應商都必須遵守安全規範。",note:"介系詞固定用 with。同義：abide by、adhere to、conform to、observe（遵守）。多益法規段落必考。"},
+{p:"be entitled to",kk:"[bi ɪnˈtaɪtl̩d tu]",zh:"有權獲得",wk:13,lv:3,ex:"Full-time employees are entitled to 14 days of paid leave.",exzh:"全職員工有權享有 14 天有薪假。",note:"be entitled to + 名詞／原形動詞皆可。同義 be eligible for、have the right to。"},
+{p:"in accordance with",kk:"[ɪn əˈkɔrdn̩s wɪð]",zh:"依照、根據",wk:13,lv:3,ex:"Refunds are processed in accordance with company policy.",exzh:"退款依公司政策辦理。",note:"正式條款用語。同義 according to（較口語）、pursuant to（最正式）、as per（商業簡寫式）。"},
+{p:"take effect",kk:"[tek ɪˈfɛkt]",zh:"生效",wk:13,lv:2,ex:"The new rates take effect on January 1.",exzh:"新費率自一月一日起生效。",note:"= become effective、go into effect。相關：be in effect（生效中）、with immediate effect（立即生效）。"},
+{p:"sign up for",kk:"[saɪn ʌp fɔr]",zh:"報名、註冊",wk:13,lv:1,ex:"Over 80 people signed up for the webinar.",exzh:"超過 80 人報名了這場線上講座。",note:"= register for、enroll in。sign 系列：sign in（簽到）、sign out（簽退）、sign off on（批准）。"},
+/* W14 */
+{p:"call in sick",kk:"[kɔl ɪn sɪk]",zh:"打電話請病假",wk:14,lv:2,ex:"Two team members called in sick this morning.",exzh:"今天早上有兩位組員請病假。",note:"請假相關：take a day off（請一天假）、paid leave（有薪假）、sick leave（病假）、maternity leave（產假）、on leave（休假中）。"},
+{p:"fill in for",kk:"[fɪl ɪn fɔr]",zh:"暫代（某人）",wk:14,lv:2,ex:"Can you fill in for Ken while he's away?",exzh:"Ken 不在時你可以代他的班嗎？",note:"= cover for sb.、stand in for sb.、substitute for sb.。多益 Part 3 人力調度情境常見。"},
+{p:"be eligible for",kk:"[bi ˈɛlɪdʒəbl̩ fɔr]",zh:"符合…資格",wk:14,lv:3,ex:"Staff become eligible for the plan after six months.",exzh:"員工任職滿六個月即符合參加方案的資格。",note:"be eligible for + 名詞 / be eligible to V。福利公告高頻。同義 qualify for。"},
+{p:"step down",kk:"[stɛp daʊn]",zh:"卸任、辭職",wk:14,lv:3,ex:"The chairman will step down at the end of the year.",exzh:"董事長將在年底卸任。",note:"= resign、retire from a post。相關：succeed sb.（接任）、be promoted to（升任）、take over from sb.（接手）。"},
+{p:"work one's way up",kk:"[wɝk wʌnz we ʌp]",zh:"一路升上來",wk:14,lv:3,ex:"She worked her way up from intern to director.",exzh:"她從實習生一路做到總監。",note:"多益人物介紹段落常見。相關：climb the corporate ladder（往上爬）、rise through the ranks（逐級晉升）。"},
+/* W15 */
+{p:"be aware of",kk:"[bi əˈwɛr ɑv]",zh:"知道、察覺",wk:15,lv:1,ex:"Please be aware of the updated safety rules.",exzh:"請留意更新後的安全規定。",note:"be aware of + 名詞 / be aware that + 子句。名詞 awareness。公告常見開頭：Please be advised that…（謹此通知）。"},
+{p:"brush up on",kk:"[brʌʃ ʌp ɑn]",zh:"溫習、重新練熟",wk:15,lv:3,ex:"I need to brush up on my presentation skills.",exzh:"我需要把簡報技巧重新練熟。",note:"三字片語。學習相關：keep up with（跟上）、catch up on（補進度）、get the hang of（抓到訣竅）。"},
+{p:"hands-on",kk:"[ˌhændzˈɑn]",zh:"實作的、親自動手的",wk:15,lv:2,ex:"The course offers hands-on practice with real data.",exzh:"這門課提供真實資料的實作練習。",note:"hands-on experience / training（實務經驗／實作訓練）。相關 on-the-job training（在職訓練）。"},
+{p:"take part in",kk:"[tek pɑrt ɪn]",zh:"參加",wk:15,lv:1,ex:"Everyone is encouraged to take part in the workshop.",exzh:"鼓勵大家都參加這場工作坊。",note:"= participate in。注意 take part in（參加活動）≠ take place（舉行、發生）── 多益常混。"},
+{p:"in advance",kk:"[ɪn ədˈvæns]",zh:"事先、預先",wk:15,lv:1,ex:"Registration must be completed two weeks in advance.",exzh:"報名必須提前兩週完成。",note:"時間片語組：in advance（事先）、ahead of time（提早）、at short notice（臨時通知）、on short notice（倉促之下）。"},
+/* W16 */
+{p:"check in / check out",kk:"[tʃɛk ɪn]",zh:"報到入住／退房結帳",wk:16,lv:1,ex:"Guests may check in any time after 3 p.m.",exzh:"房客可於下午三點後辦理入住。",note:"名詞寫 check-in（報到手續）。機場情境：check in luggage（託運行李）、checkpoint（檢查站）。"},
+{p:"get on / get off",kk:"[ɡɛt ɑn]",zh:"上／下（大型交通工具）",wk:16,lv:1,ex:"Get off the bus at the third stop.",exzh:"在第三站下公車。",note:"大型交通工具用 get on / off（bus, train, plane, ship）；小型用 get in / out of（car, taxi）── 多益聽力細節題會考。"},
+{p:"be delayed by",kk:"[bi dɪˈled baɪ]",zh:"因…而延誤",wk:16,lv:2,ex:"Flight 207 has been delayed by two hours.",exzh:"207 號班機已延誤兩小時。",note:"機場廣播組：delayed（延誤）、canceled（取消）、on schedule（準時）、now boarding（開始登機）、gate change（登機門異動）。"},
+{p:"look forward to",kk:"[lʊk ˈfɔrwɚd tu]",zh:"期待",wk:16,lv:2,ex:"We look forward to welcoming you to Taipei.",exzh:"我們期待在台北迎接您。",note:"頂級陷阱：to 是介系詞，後面接名詞或動名詞：look forward to hearing from you（✓）/ to hear（✗）。同類：be used to V-ing、object to V-ing、be committed to V-ing。"},
+{p:"on business",kk:"[ɑn ˈbɪznɪs]",zh:"出差、因公",wk:16,lv:2,ex:"She is traveling to Osaka on business next week.",exzh:"她下週要到大阪出差。",note:"on business（公務）↔ on vacation / for pleasure（度假）。相關：business trip（出差）、layover（轉機停留）、jet lag（時差）。"},
+/* W17 */
+{p:"make a reservation",kk:"[mek ə ˌrɛzɚˈveʃən]",zh:"預訂",wk:17,lv:1,ex:"I'd like to make a reservation for two nights.",exzh:"我想預訂兩晚。",note:"訂位用 reservation（餐廳、飯店、機位）；看醫生、見客戶用 appointment。多益常用這組區分來設陷阱。"},
+{p:"be included in",kk:"[bi ɪnˈkludɪd ɪn]",zh:"包含在…之中",wk:17,lv:1,ex:"Breakfast is included in the room rate.",exzh:"房價已含早餐。",note:"include（包含）↔ exclude（不含）。注意 including（介系詞，包含）後接名詞：including tax（含稅）。"},
+{p:"upon arrival",kk:"[əˈpɑn əˈraɪvl̩]",zh:"一抵達就…",wk:17,lv:3,ex:"Please present this voucher upon arrival.",exzh:"抵達時請出示本券。",note:"upon / on + 名詞＝一…就…：upon receipt（一收到）、upon completion（一完成）、upon request（一經要求）。正式文件高頻。"},
+{p:"be out of service",kk:"[bi aʊt ɑv ˈsɝvɪs]",zh:"暫停服務",wk:17,lv:2,ex:"The elevator is out of service until Friday.",exzh:"電梯到週五前暫停使用。",note:"= out of order、under maintenance、temporarily closed。公告常見。"},
+{p:"to go / for here",kk:"[tu ɡo]",zh:"外帶／內用",wk:17,lv:1,ex:"Is that for here or to go?",exzh:"內用還是外帶？",note:"美式用 to go，英式用 take away。餐飲情境組：table for two（兩位）、split the bill（分帳）、the check please（買單）。"},
+/* W18 */
+{p:"move in / move out",kk:"[muv ɪn]",zh:"搬入／搬出",wk:18,lv:1,ex:"The new tenants will move in on the first.",exzh:"新房客將於一號搬入。",note:"相關：move into（搬進某處）、relocate（遷移）、vacate（騰空）。名詞 move-in date（入住日）。"},
+{p:"be located in / on / at",kk:"[bi loˈketɪd ɪn]",zh:"位於",wk:18,lv:1,ex:"The branch is located on the corner of Fifth and Main.",exzh:"分店位於第五街與主街交叉口。",note:"大範圍用 in（城市、國家）、街道用 on、確切地址用 at。多益地點題靠介系詞判斷。"},
+{p:"be subject to approval",kk:"[bi ˈsʌbdʒɪkt tu əˈpruvl̩]",zh:"須經核准",wk:18,lv:3,ex:"All renovations are subject to approval by the owner.",exzh:"所有整修工程皆須經屋主核准。",note:"合約與租約固定語。相關：pending approval（待核准）、obtain permission（取得許可）、permit（許可證）。"},
+{p:"wear and tear",kk:"[wɛr ænd tɛr]",zh:"自然耗損",wk:18,lv:3,ex:"Normal wear and tear is not the tenant's responsibility.",exzh:"正常耗損不由房客負責。",note:"租約固定用語。相關：security deposit（押金）、utilities（水電費）、furnished（附家具）、lease term（租期）。"},
+{p:"shut down",kk:"[ʃʌt daʊn]",zh:"關閉、停業",wk:18,lv:2,ex:"The plant will shut down for two weeks in August.",exzh:"廠區八月將停工兩週。",note:"名詞 shutdown（停工、關機）。相關：close down（歇業）、suspend operations（暫停營運）、temporarily closed（暫停營業）。"},
+/* W19 */
+{p:"be in operation",kk:"[bi ɪn ˌɑpəˈreʃən]",zh:"運轉中、營運中",wk:19,lv:2,ex:"The second line has been in operation since May.",exzh:"第二條產線自五月起投入運轉。",note:"相關：put into operation（投入運轉）、operate at full capacity（滿載運轉）、be up and running（順利運作）。"},
+{p:"meet the standards",kk:"[mit ðə ˈstændɚdz]",zh:"符合標準",wk:19,lv:2,ex:"All products must meet international safety standards.",exzh:"所有產品都必須符合國際安全標準。",note:"meet 的搭配一次記：meet a deadline / target / requirement / standard / demand / expectation。"},
+{p:"look into",kk:"[lʊk ˈɪntu]",zh:"調查、研究",wk:19,lv:2,ex:"We are looking into the cause of the defect.",exzh:"我們正在調查瑕疵的原因。",note:"= investigate、examine、inquire into。多益客訴回覆信常用：We are looking into the matter.（我們正在了解此事。）"},
+{p:"break down",kk:"[brek daʊn]",zh:"故障；細分",wk:19,lv:2,ex:"The conveyor belt broke down twice last week.",exzh:"輸送帶上週故障了兩次。",note:"兩義：機器故障、數據細分（break down the costs）。名詞 breakdown（故障；明細）：a cost breakdown（成本明細）。"},
+{p:"phase out / phase in",kk:"[fez aʊt]",zh:"逐步淘汰／逐步導入",wk:19,lv:3,ex:"The older model will be phased out by December.",exzh:"舊款將於十二月前逐步淘汰。",note:"in phases（分階段）。相關：roll out（推出、全面上線）、discontinue（停產）、replace with（以…取代）。"},
+/* W20 */
+{p:"log in / log out",kk:"[lɔɡ ɪn]",zh:"登入／登出",wk:20,lv:1,ex:"Log in with your employee ID and password.",exzh:"請用員工編號與密碼登入。",note:"log in to the system（登入系統，to 不可省）。名詞 login（登入帳號）。相關：reset a password（重設密碼）、grant access（授予權限）。"},
+{p:"back up",kk:"[bæk ʌp]",zh:"備份；支援",wk:20,lv:1,ex:"Remember to back up your files every Friday.",exzh:"記得每週五備份檔案。",note:"動詞兩字 back up，名詞一字 backup。相關：restore（還原）、sync（同步）、overwrite（覆寫）。"},
+{p:"set up",kk:"[sɛt ʌp]",zh:"設定、設置、安排",wk:20,lv:1,ex:"IT will set up your workstation before Monday.",exzh:"資訊部會在週一前設好你的工作站。",note:"名詞 setup（設定、架構）。一詞多用：set up a meeting（安排會議）、set up a company（創立公司）、set up equipment（架設設備）。"},
+{p:"run into",kk:"[rʌn ˈɪntu]",zh:"遇到（問題）；巧遇",wk:20,lv:2,ex:"We ran into a few technical issues during the demo.",exzh:"示範過程中我們遇到幾個技術問題。",note:"= encounter、come across（偶遇）。相關：run out of（用完）、run through（快速瀏覽）、run a test（執行測試）。"},
+{p:"be compatible with",kk:"[bi kəmˈpætəbl̩ wɪð]",zh:"與…相容",wk:20,lv:3,ex:"The driver is not compatible with older operating systems.",exzh:"這個驅動程式與較舊的作業系統不相容。",note:"介系詞固定用 with。相關：be equipped with（配備）、be integrated with（整合）、be linked to（連結到）。"},
+/* W21 */
+{p:"take care of",kk:"[tek kɛr ɑv]",zh:"照顧；處理",wk:21,lv:1,ex:"I'll take care of the paperwork while you're away.",exzh:"你不在的時候我會處理文書工作。",note:"兩義皆常考：照顧（人）、處理（事）。同義 look after、handle、see to。"},
+{p:"be covered by",kk:"[bi ˈkʌvɚd baɪ]",zh:"受…保障、由…給付",wk:21,lv:2,ex:"The procedure is covered by your insurance plan.",exzh:"這項療程由您的保險方案給付。",note:"保險情境組：coverage（保障範圍）、premium（保費）、deductible（自負額）、claim（理賠申請）、policyholder（保戶）。"},
+{p:"check up on",kk:"[tʃɛk ʌp ɑn]",zh:"檢查、查看狀況",wk:21,lv:2,ex:"The nurse checks up on patients every two hours.",exzh:"護理師每兩小時巡房查看病患狀況。",note:"名詞 checkup（健康檢查）：annual checkup（年度健檢）。相關：physical examination（體檢）、screening（篩檢）。"},
+{p:"cut down on",kk:"[kʌt daʊn ɑn]",zh:"減少（攝取／使用）",wk:21,lv:2,ex:"The doctor advised him to cut down on salt.",exzh:"醫師建議他減少鹽分攝取。",note:"三字片語。= reduce。相關：cut back on（削減）、give up（戒掉）、stick to（堅持）。"},
+{p:"be on medication",kk:"[bi ɑn ˌmɛdɪˈkeʃən]",zh:"正在服藥",wk:21,lv:3,ex:"Tell your doctor if you are on any medication.",exzh:"若您正在服用任何藥物請告知醫師。",note:"醫療片語組：take medicine（吃藥）、be allergic to（對…過敏）、have a checkup（做健檢）、be admitted to hospital（住院）。"},
+/* W22 */
+{p:"point out",kk:"[pɔɪnt aʊt]",zh:"指出",wk:22,lv:2,ex:"The report points out several weaknesses in the plan.",exzh:"報告指出該計畫的幾項弱點。",note:"分離式片語：point it out（✓）。相關：highlight（強調）、emphasize（著重）、note（提到）、state（陳述）。"},
+{p:"be known for",kk:"[bi non fɔr]",zh:"以…聞名",wk:22,lv:2,ex:"The region is known for its handmade ceramics.",exzh:"該地區以手工陶瓷聞名。",note:"be known for（因特色而聞名）vs. be known as（以某身分為人所知）vs. be known to（為某群人所知）── 三種介系詞多益都考。"},
+{p:"turn out",kk:"[tɝn aʊt]",zh:"結果是；出席",wk:22,lv:3,ex:"The event turned out to be a huge success.",exzh:"這場活動結果大獲成功。",note:"turn out to be（結果是）。名詞 turnout（出席人數、投票率）：a record turnout（破紀錄的出席人數）。"},
+{p:"in response to",kk:"[ɪn rɪˈspɑns tu]",zh:"回應、因應",wk:22,lv:2,ex:"In response to customer feedback, we extended our hours.",exzh:"因應顧客意見，我們延長了營業時間。",note:"商業書信與新聞稿高頻。相關：in reply to（回覆）、in light of（有鑑於）、as a result of（由於）。"},
+{p:"draw attention to",kk:"[drɔ əˈtɛnʃən tu]",zh:"引起對…的注意",wk:22,lv:3,ex:"The campaign drew attention to water conservation.",exzh:"這波活動喚起了大眾對節水的注意。",note:"相關：bring sth. to sb.'s attention（提請某人注意）、call attention to、raise awareness of。"},
+/* W23 */
+{p:"result in / result from",kk:"[rɪˈzʌlt ɪn]",zh:"導致／起因於",wk:23,lv:3,ex:"The upgrade resulted in a 15 percent gain in speed.",exzh:"這次升級帶來了 15% 的速度提升。",note:"因果方向相反：A results in B（A 導致 B）、A results from B（A 起因於 B）── Part 5 經典二選一。同義 lead to / stem from。"},
+{p:"a wide range of",kk:"[ə waɪd rendʒ ɑv]",zh:"廣泛的、各式各樣的",wk:23,lv:2,ex:"The store carries a wide range of office supplies.",exzh:"這家店販售各式辦公用品。",note:"同義：a variety of、an array of、numerous。後接複數名詞或不可數名詞。"},
+{p:"on the rise",kk:"[ɑn ðə raɪz]",zh:"上升中",wk:23,lv:2,ex:"Online sales have been on the rise since March.",exzh:"線上銷售自三月以來持續上升。",note:"趨勢片語組：on the rise / increase（上升）、on the decline（下滑）、level off（持平）、hit a record high（創新高）、bottom out（觸底）。"},
+{p:"be attributed to",kk:"[bi əˈtrɪbjutɪd tu]",zh:"歸因於",wk:23,lv:3,ex:"The growth is attributed to strong overseas demand.",exzh:"這波成長歸因於強勁的海外需求。",note:"attribute A to B（把 A 歸因於 B）。同義 be due to、be ascribed to。報告與分析文高頻。"},
+{p:"in terms of",kk:"[ɪn tɝmz ɑv]",zh:"就…而言",wk:23,lv:2,ex:"In terms of market share, we rank second.",exzh:"就市占率而言，我們排名第二。",note:"分析文常見。相關：with respect to（關於）、as far as … is concerned（就…來說）、when it comes to（說到）。"},
+/* W24 */
+{p:"be committed to",kk:"[bi kəˈmɪtɪd tu]",zh:"致力於",wk:24,lv:3,ex:"We are committed to reducing waste by 2030.",exzh:"我們致力於在 2030 年前減少廢棄物。",note:"頂級陷阱：to 是介系詞，後接名詞或動名詞（reducing，不是 reduce）。同類：be dedicated to、be devoted to、be opposed to、be accustomed to。"},
+{p:"rule out",kk:"[rul aʊt]",zh:"排除（可能性）",wk:24,lv:3,ex:"Investigators have not ruled out mechanical failure.",exzh:"調查人員尚未排除機械故障的可能。",note:"分離式片語：rule it out（✓）。相關：narrow down（縮小範圍）、single out（挑出）、weigh（權衡）。"},
+{p:"go into effect",kk:"[ɡo ˈɪntu ɪˈfɛkt]",zh:"開始生效",wk:24,lv:3,ex:"The revised guidelines go into effect next Monday.",exzh:"修訂後的準則將於下週一生效。",note:"= take effect、become effective。相關：be in force（有效中）、be effective as of + 日期（自…起生效）。"},
+{p:"with the exception of",kk:"[wɪð ðɪ ɪkˈsɛpʃən ɑv]",zh:"除了…之外",wk:24,lv:3,ex:"All branches will close, with the exception of the airport store.",exzh:"除機場店之外，所有分店都將關閉。",note:"= except for、apart from、other than。注意 except（除…之外，不包含）vs. besides（除…之外，還包含）── 多益經典混淆。"},
+{p:"at one's earliest convenience",kk:"[æt wʌnz ˈɝlɪɪst kənˈvinjəns]",zh:"於您方便時盡早",wk:24,lv:3,ex:"Please confirm at your earliest convenience.",exzh:"請於您方便時盡早確認。",note:"商業書信最有禮貌的「盡快」。語氣由輕到重：at your earliest convenience < as soon as possible < immediately / without delay。"}
+];

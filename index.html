@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多益 450 → 800 學習平台</title>
+<meta name="claude:search" content="A 24-week English study platform for TOEIC learners, with a weekly plan, a vocabulary bank showing KK phonetics, all parts of speech, example sentences, usage notes and a word-form table (verb principal parts, noun, adjective, adverb, preposition collocations), a phrase bank, grammar lessons, and progress tracking saved in the browser. Week cards link straight to that week's tasks, words, phrases and grammar unit. Words are grouped into basic, intermediate and advanced levels across 24 weekly themes. Clean minimal layout in ink and green, with flashcard mode and checkable weekly tasks. Also known as a TOEIC vocabulary and grammar tracker or English study dashboard.">
+<style>
+:root{
+  --bg:#FAF9F6; --card:#FFFFFF; --ink:#23262B; --ink2:#4A4F57; --muted:#868C96;
+  --line:#E6E3DC; --line2:#F0EEE8;
+  --ac:#2E6B5E; --ac2:#E9F1EE; --ac3:#4A8C7C;
+  --warn:#9A6B2F; --warn2:#F7F0E4;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  font-size:15px; line-height:1.7; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+/* ---------- header ---------- */
+header{border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:50}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{font-size:17px;font-weight:650;letter-spacing:.01em}
+.brand span{font-size:12.5px;color:var(--muted);letter-spacing:.04em}
+.score{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2)}
+.score b{font-variant-numeric:tabular-nums;font-weight:650}
+.score .arrow{color:var(--muted)}
+nav{display:flex;gap:2px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);
+  font:inherit;font-size:14px;padding:9px 13px;cursor:pointer;white-space:nowrap;border-radius:0;
+}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--ac);border-bottom-color:var(--ac);font-weight:600}
+
+main{padding:28px 0 72px}
+.view{display:none}
+.view.on{display:block}
+
+/* ---------- common ---------- */
+h2.sec{font-size:15px;font-weight:650;margin:0 0 14px;letter-spacing:.02em}
+h2.sec .n{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.grid{display:grid;gap:14px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.tiny{font-size:12px}
+.bar{height:6px;background:var(--line2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:99px;transition:width .35s ease}
+.badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--ink2);background:var(--bg);white-space:nowrap}
+.badge.l1{background:var(--ac2);border-color:#CFE2DC;color:#215449}
+.badge.l2{background:#F1F0EB;border-color:#DFDCD3;color:#55524A}
+.badge.l3{background:var(--warn2);border-color:#E7DAC2;color:var(--warn)}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px;padding:6px 12px;cursor:pointer;color:var(--ink2)}
+.btn:hover{border-color:var(--ac3);color:var(--ac)}
+.btn.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.sm{padding:4px 9px;font-size:12px}
+
+/* ---------- dashboard ---------- */
+.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:18px}
+.hero .goal{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+.goalnum{font-size:30px;font-weight:300;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.goalnum em{font-style:normal;color:var(--ac);font-weight:500}
+.goalmeta{font-size:13px;color:var(--muted);line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.stat .k{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:6px}
+.stat .k b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.wk{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:9px 10px;cursor:pointer;text-align:left}
+.wk:hover{border-color:var(--ac3)}
+.wk .n{font-size:11px;color:var(--muted);letter-spacing:.04em}
+.wk .t{font-size:12.5px;line-height:1.45;margin:2px 0 7px;height:36px;overflow:hidden}
+.wk.done{background:var(--ac2);border-color:#CFE2DC}
+.wk.cur{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+
+/* ---------- weekly plan ---------- */
+.wrow{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.whead{display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer}
+.whead:hover{background:#FCFBF9}
+.wno{font-size:12px;color:var(--muted);min-width:46px;letter-spacing:.04em}
+.wtitle{flex:1;font-size:14.5px;font-weight:600}
+.wtitle small{display:block;font-weight:400;font-size:12.5px;color:var(--muted);margin-top:1px}
+.wprog{width:88px;flex-shrink:0}
+.wbody{display:none;padding:4px 16px 18px;border-top:1px solid var(--line2)}
+.wrow.open .wbody{display:block}
+.tasks{display:grid;gap:7px;margin:14px 0 4px}
+label.task{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;cursor:pointer;padding:7px 10px;border-radius:7px;border:1px solid var(--line2)}
+label.task:hover{background:#FCFBF9}
+label.task input{margin-top:5px;accent-color:var(--ac);flex-shrink:0}
+label.task.done{background:var(--ac2);border-color:#DCEAE5}
+label.task.done span.tx{color:var(--ink2)}
+label.task span.tg{font-size:11px;color:var(--muted);display:block;margin-top:1px}
+
+/* ---------- filters ---------- */
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.tools input[type=search]{
+  border:1px solid var(--line);border-radius:7px;padding:7px 11px;font:inherit;font-size:13.5px;
+  background:var(--card);color:var(--ink);min-width:170px;flex:1;max-width:260px
+}
+.tools input[type=search]:focus{outline:none;border-color:var(--ac3)}
+.tools select{border:1px solid var(--line);border-radius:7px;padding:6px 9px;font:inherit;font-size:13px;background:var(--card);color:var(--ink2)}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{background:var(--card);border:0;border-right:1px solid var(--line);font:inherit;font-size:12.5px;padding:6px 11px;cursor:pointer;color:var(--muted)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ac);color:#fff}
+
+/* ---------- vocab ---------- */
+.vlist{display:grid;gap:11px}
+.v{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 17px}
+.v.ok{border-color:#CFE2DC;background:#FDFEFD}
+.vtop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.vw{font-size:19px;font-weight:600;letter-spacing:-.005em}
+.vkk{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--ac);letter-spacing:.01em}
+.vtop .sp{flex:1}
+.vchk{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.vchk input{accent-color:var(--ac)}
+.vbody{margin-top:11px;border-top:1px solid var(--line2);padding-top:11px}
+.pos{margin-bottom:11px}
+.pos:last-child{margin-bottom:0}
+.posl{font-size:12px;color:var(--ac);font-weight:600;margin-bottom:2px}
+.posl em{font-style:normal;color:var(--ink);font-weight:600;margin-left:7px;font-size:13.5px}
+.ex{font-size:13.5px;color:var(--ink2);padding-left:11px;border-left:2px solid var(--line);margin-top:4px}
+.ex .zh{color:var(--muted);font-size:12.5px;display:block}
+.note{margin-top:11px;background:var(--bg);border:1px solid var(--line2);border-radius:7px;padding:10px 12px;font-size:12.5px;color:var(--ink2);line-height:1.75}
+.note b{color:var(--ac)}
+.hidden-body .vbody,.hidden-body .note{display:none}
+.v.reveal .vbody,.v.reveal .note{display:block}
+.flip{font-size:12px;color:var(--ac);cursor:pointer;margin-top:9px;display:none}
+.hidden-body .flip{display:block}
+.v.reveal .flip{display:none}
+/* 字形變化 */
+.forms{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:5px}
+.fr{display:flex;gap:10px;font-size:12.5px;line-height:1.6;align-items:flex-start}
+.fk{flex:0 0 66px;color:var(--ac);font-weight:600;font-size:11.5px;background:var(--ac2);border-radius:5px;text-align:center;padding:1px 0;margin-top:2px}
+.fv{color:var(--ink2);flex:1;min-width:0}
+.fv.mono{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+/* 週內快速連結 */
+.qlinks{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0 2px;padding-top:13px;border-top:1px dashed var(--line)}
+
+/* ---------- grammar ---------- */
+.g{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:11px;overflow:hidden}
+.ghead{display:flex;align-items:center;gap:13px;padding:14px 17px;cursor:pointer}
+.ghead:hover{background:#FCFBF9}
+.ghead .gt{flex:1;font-size:14.5px;font-weight:600}
+.gbody{display:none;padding:2px 17px 19px;border-top:1px solid var(--line2)}
+.g.open .gbody{display:block}
+.teach p{font-size:13.5px;color:var(--ink2);margin:11px 0}
+.pt{border-left:2px solid var(--ac2);padding:2px 0 2px 13px;margin:13px 0}
+.pt .r{font-size:13.5px;font-weight:600}
+.pt .d{font-size:12.5px;color:var(--muted);margin:1px 0 5px}
+.pt .e{font-size:13.5px;color:var(--ink2)}
+.pt .e b{color:var(--ac);font-weight:600}
+.pt .e .zh{display:block;font-size:12.5px;color:var(--muted)}
+.trap{margin-top:15px;background:var(--warn2);border:1px solid #EADDC6;border-radius:7px;padding:11px 13px;font-size:12.5px;color:#6B4A1C;line-height:1.75}
+
+/* ---------- plan text ---------- */
+.ph{font-size:14px;font-weight:650;margin:22px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.ph:first-child{margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.03em;background:var(--bg)}
+td b{font-weight:600}
+ul.pl{margin:9px 0 9px 18px;font-size:13.5px;color:var(--ink2)}
+ul.pl li{margin:5px 0}
+.phase{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:17px;margin-bottom:12px}
+.phase h4{font-size:14px;font-weight:650;margin-bottom:3px}
+.phase .pm{font-size:12px;color:var(--ac);letter-spacing:.03em;margin-bottom:9px}
+.empty{text-align:center;color:var(--muted);font-size:13.5px;padding:40px 0}
+footer{border-top:1px solid var(--line);padding:18px 0;font-size:12px;color:var(--muted);text-align:center}
+@media(max-width:600px){
+  .wrap{padding:0 14px}
+  .goalnum{font-size:25px}
+  .wprog{display:none}
+  .vw{font-size:17.5px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="hd">
+      <div class="brand">
+        <h1>多益學習計畫</h1>
+        <span>24 WEEKS · TOEIC 450 → 800</span>
+      </div>
+      <div class="score">
+        <span>目前</span><b>450</b><span class="arrow">→</span><span>目標</span><b style="color:var(--ac)">750–800</b>
+      </div>
+    </div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="view on" id="v-home"></section>
+  <section class="view" id="v-week"></section>
+  <section class="view" id="v-vocab"></section>
+  <section class="view" id="v-phrase"></section>
+  <section class="view" id="v-grammar"></section>
+  <section class="view" id="v-plan"></section>
+</main>
+
+<footer class="wrap">進度儲存在這台裝置的瀏覽器中 · 單字 <span id="f-v"></span> 字 · 片語 <span id="f-p"></span> 則 · 文法 24 單元</footer>
+
+<script src="data/vocab-a.js"></script>
+<script src="data/vocab-b.js"></script>
+<script src="data/vocab-c.js"></script>
+<script src="data/forms-a.js"></script>
+<script src="data/forms-b.js"></script>
+<script src="data/forms-c.js"></script>
+<script src="data/phrases.js"></script>
+<script src="data/grammar.js"></script>
+<script>
+/* ============ 資料 ============ */
+const VOCAB = [].concat(window.VOCAB_A||[], window.VOCAB_B||[], window.VOCAB_C||[]);
+const FORMS = Object.assign({}, window.FORMS_A||{}, window.FORMS_B||{}, window.FORMS_C||{});
+const PHRASES = window.PHRASES||[];
+const GRAMMAR = window.GRAMMAR||[];
+const LV = {1:'基礎',2:'中階',3:'高階'};
+const FKEY = [['v','動詞三態'],['n','名詞'],['adj','形容詞'],['adv','副詞'],['pp','介系詞']];
+function formsHTML(w){
+  const f = FORMS[w]; if(!f) return '';
+  const rows = FKEY.filter(([k])=>f[k] && f[k]!=='—')
+    .map(([k,label])=>`<div class="fr"><span class="fk">${label}</span><span class="fv${k==='v'?' mono':''}">${esc(f[k])}</span></div>`).join('');
+  return rows ? `<div class="forms">${rows}</div>` : '';
+}
+
+const WEEK_THEME = [
+ '辦公室日常','人事招聘','會議與排程','公司與組織','電話郵件通訊','訂單與採購','出貨與物流','客戶服務',
+ '行銷與廣告','銷售與零售','財務與會計','銀行與投資','合約與法務','人資與福利','訓練與職涯','旅遊與交通',
+ '飯店與餐飲','房地產與設施','製造與品管','科技與資訊','醫療與健康','媒體與公關','數據與報告','高階綜合複習'
+];
+/* 每週的多益練習任務（依三階段調整強度） */
+function toeicTasks(w){
+  if(w<=8) return [
+    {id:'t1',tx:'刷刷庫 Part 5 文法題 ×40 題',tg:'每天 10 題，週末檢討錯題'},
+    {id:'t2',tx:'刷刷庫 Part 2 應答問題 ×40 題',tg:'聽完先不看選項，練耳朵抓疑問詞'},
+    {id:'t3',tx:'Part 1 照片描述 ×15 題',tg:'累積「動作 vs. 狀態」句型'},
+    {id:'t4',tx:'錯題本整理 + 回聽一次',tg:'只記「為什麼錯」，不抄題目'}
+  ];
+  if(w<=16) return [
+    {id:'t1',tx:'刷刷庫 Part 5+6 ×50 題',tg:'限時：Part 5 每題 20 秒'},
+    {id:'t2',tx:'刷刷庫 Part 3 對話 ×6 組',tg:'先讀題目再聽，練預測'},
+    {id:'t3',tx:'刷刷庫 Part 7 單篇閱讀 ×6 篇',tg:'限時每篇 2 分鐘'},
+    {id:'t4',tx:'Part 4 獨白 ×4 篇 + 影子跟讀',tg:'跟讀同一篇 3 次'},
+    {id:'t5',tx:'錯題本複習（含上週錯題）',tg:'同一類型錯 2 次就寫成規則'}
+  ];
+  return [
+    {id:'t1',tx:'刷刷庫 Part 5+6 ×60 題',tg:'正確率目標 85% 以上'},
+    {id:'t2',tx:'Part 7 雙篇／三篇 ×4 組',tg:'練跨篇對照題'},
+    {id:'t3',tx:'Part 3+4 ×10 組',tg:'目標正確率 80%'},
+    {id:'t4',tx:'每兩週一次：全真模擬考 200 題',tg:'嚴格計時 2 小時，中間不休息'},
+    {id:'t5',tx:'錯題本總複習 + 弱項加強',tg:'找出最弱的 2 個題型集中練'}
+  ];
+}
+function weekTasks(w){
+  const vc = VOCAB.filter(v=>v.wk===w).length;
+  const pc = PHRASES.filter(p=>p.wk===w).length;
+  const g  = GRAMMAR.find(g=>g.wk===w);
+  return [
+    {id:'v',tx:`單字 ${vc} 字：第一輪精讀（音標＋詞性＋例句）`,tg:'看單字庫分頁，讀出聲'},
+    {id:'v2',tx:`單字 ${vc} 字：第二輪卡片複習`,tg:'開啟「遮住解釋」模式自我測驗'},
+    {id:'p',tx:`片語 ${pc} 則：讀例句並造一個自己的句子`,tg:'片語要整組記，不拆開'},
+    {id:'g',tx:`文法：${g?g.t:''}`,tg:'先讀教學，再對照例句與考點'},
+    ...toeicTasks(w)
+  ];
+}
+
+/* ============ 狀態 ============ */
+const KEY='eng-study-v1';
+let S = {words:{},tasks:{},tab:'home',q:'',lv:'all',wk:'all',st:'all',flip:false,openW:null,openG:null};
+try{const r=localStorage.getItem(KEY); if(r) Object.assign(S, JSON.parse(r));}catch(e){}
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+
+/* ============ 工具 ============ */
+const el=(t,c,h)=>{const n=document.createElement(t); if(c)n.className=c; if(h!=null)n.innerHTML=h; return n;};
+let jump=null;                    // render 後要捲到的區塊 id
+function goto(tab,opts,target){    // 切換分頁 + 設定篩選 + 捲到對應區塊
+  S.tab=tab; Object.assign(S,opts||{}); jump=target||null; save(); render();
+  if(!target) window.scrollTo({top:0,behavior:'smooth'});
+}
+function doJump(){
+  if(!jump) return;
+  const n=document.getElementById(jump); jump=null;
+  if(!n) return;
+  const y=n.getBoundingClientRect().top+window.scrollY-92;   // 扣掉固定頁首
+  window.scrollTo({top:y<0?0:y,behavior:'smooth'});
+  n.animate([{boxShadow:'0 0 0 3px rgba(46,107,94,.28)'},{boxShadow:'0 0 0 3px rgba(46,107,94,0)'}],{duration:1200,easing:'ease-out'});
+}
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function weekDone(w){
+  const ts=weekTasks(w); const d=ts.filter(t=>S.tasks[w+'/'+t.id]).length;
+  return {d,n:ts.length,p:pct(d,ts.length)};
+}
+function curWeek(){
+  for(let w=1;w<=24;w++){const x=weekDone(w); if(x.p<100) return w;}
+  return 24;
+}
+
+/* ============ 導覽 ============ */
+const TABS=[['home','總覽'],['week','24 週進度'],['vocab','單字庫'],['phrase','片語庫'],['grammar','文法'],['plan','讀書計畫']];
+const nav=document.getElementById('nav');
+TABS.forEach(([k,label])=>{
+  const b=el('button',null,label); b.dataset.k=k;
+  b.onclick=()=>{S.tab=k;save();render();window.scrollTo(0,0);};
+  nav.appendChild(b);
+});
+
+/* ============ 總覽 ============ */
+function renderHome(){
+  const v=document.getElementById('v-home');
+  const learned=VOCAB.filter(x=>S.words[x.w]).length;
+  const byLv=[1,2,3].map(l=>{
+    const all=VOCAB.filter(x=>x.lv===l), got=all.filter(x=>S.words[x.w]).length;
+    return {l,n:all.length,got};
+  });
+  const taskAll=[], taskDone=[];
+  for(let w=1;w<=24;w++){const x=weekDone(w); taskAll.push(x.n); taskDone.push(x.d);}
+  const tA=taskAll.reduce((a,b)=>a+b,0), tD=taskDone.reduce((a,b)=>a+b,0);
+  const cw=curWeek();
+  const g=GRAMMAR.find(x=>x.wk===cw);
+  const vc=VOCAB.filter(x=>x.wk===cw);
+
+  v.innerHTML='';
+  const hero=el('div','hero');
+  hero.innerHTML=`
+    <div class="goal">
+      <div class="goalnum">450 <em>→ 750–800</em></div>
+      <div class="goalmeta">24 週（約 6 個月）· 每週約 7.5 小時<br>單字 ${VOCAB.length} 字 · 片語 ${PHRASES.length} 則 · 文法 24 單元</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k"><span>整體任務完成</span><b>${pct(tD,tA)}%</b></div><div class="bar"><i style="width:${pct(tD,tA)}%"></i></div></div>
+      <div class="stat"><div class="k"><span>單字已學會</span><b>${learned} / ${VOCAB.length}</b></div><div class="bar"><i style="width:${pct(learned,VOCAB.length)}%"></i></div></div>
+      ${byLv.map(b=>`<div class="stat"><div class="k"><span>${LV[b.l]}單字</span><b>${b.got} / ${b.n}</b></div><div class="bar"><i style="width:${pct(b.got,b.n)}%"></i></div></div>`).join('')}
+    </div>`;
+  v.appendChild(hero);
+
+  const focus=el('div','card');
+  focus.style.marginBottom='18px';
+  focus.innerHTML=`
+    <h2 class="sec">本週焦點<span class="n">第 ${cw} 週 · ${WEEK_THEME[cw-1]}</span></h2>
+    <div class="small" style="color:var(--ink2)">
+      <div style="margin-bottom:4px">📖 <b>單字</b>　${vc.length} 字 — ${vc.slice(0,6).map(x=>esc(x.w)).join('、')}${vc.length>6?' …':''}</div>
+      <div style="margin-bottom:4px">🔗 <b>片語</b>　${PHRASES.filter(p=>p.wk===cw).map(p=>esc(p.p)).join('、')}</div>
+      <div style="margin-bottom:10px">📐 <b>文法</b>　${g?esc(g.t):''}</div>
+    </div>
+    <div class="qlinks" style="border:0;padding:0;margin:0">
+      <button class="btn" id="goweek">前往本週任務 →</button>
+      <button class="btn sm" id="gov">本週單字</button>
+      <button class="btn sm" id="gop">本週片語</button>
+      <button class="btn sm" id="gog">本週文法</button>
+    </div>`;
+  v.appendChild(focus);
+  focus.querySelector('#goweek').onclick=()=>goto('week',{openW:cw},'wk-'+cw);
+  focus.querySelector('#gov').onclick=()=>goto('vocab',{wk:String(cw),lv:'all',st:'all',q:''});
+  focus.querySelector('#gop').onclick=()=>goto('phrase',{pwk:String(cw),pq:''});
+  focus.querySelector('#gog').onclick=()=>goto('grammar',{openG:cw},'g-'+cw);
+
+  const wrapW=el('div');
+  wrapW.innerHTML='<h2 class="sec">24 週進度<span class="n">點選任一週查看任務</span></h2>';
+  const gw=el('div','weeks');
+  for(let w=1;w<=24;w++){
+    const x=weekDone(w);
+    const b=el('button','wk'+(x.p===100?' done':'')+(w===cw?' cur':''));
+    b.innerHTML=`<div class="n">WEEK ${String(w).padStart(2,'0')}</div>
+      <div class="t">${WEEK_THEME[w-1]}</div>
+      <div class="bar"><i style="width:${x.p}%"></i></div>`;
+    b.onclick=()=>goto('week',{openW:w},'wk-'+w);
+    gw.appendChild(b);
+  }
+  wrapW.appendChild(gw);
+  v.appendChild(wrapW);
+}
+
+/* ============ 週計畫 ============ */
+function renderWeek(){
+  const v=document.getElementById('v-week'); v.innerHTML='';
+  const cw=curWeek();
+  const head=el('div');
+  head.innerHTML=`<h2 class="sec">每週學習進度<span class="n">勾選即自動儲存 · 目前進行到第 ${cw} 週</span></h2>`;
+  v.appendChild(head);
+
+  for(let w=1;w<=24;w++){
+    const x=weekDone(w), ts=weekTasks(w);
+    const g=GRAMMAR.find(y=>y.wk===w);
+    const row=el('div','wrow'+(S.openW===w?' open':''));
+    row.id='wk-'+w;
+    const phase=w<=8?'第一階段 · 打底':w<=16?'第二階段 · 擴張':'第三階段 · 衝刺';
+    row.innerHTML=`
+      <div class="whead">
+        <div class="wno">W${String(w).padStart(2,'0')}</div>
+        <div class="wtitle">${WEEK_THEME[w-1]}
+          <small>${phase}　·　單字 ${VOCAB.filter(y=>y.wk===w).length} 字　·　文法：${g?esc(g.t):'—'}</small>
+        </div>
+        <div class="wprog"><div class="bar"><i style="width:${x.p}%"></i></div>
+          <div class="tiny muted" style="text-align:right;margin-top:3px">${x.d}/${x.n}</div></div>
+      </div>
+      <div class="wbody">
+        <div class="tasks"></div>
+        <div class="qlinks">
+          <span class="tiny muted" style="align-self:center;margin-right:3px">跳到本週內容 →</span>
+          <button class="btn sm" data-go="v">📖 單字 ${VOCAB.filter(y=>y.wk===w).length} 字</button>
+          <button class="btn sm" data-go="p">🔗 片語 ${PHRASES.filter(y=>y.wk===w).length} 則</button>
+          <button class="btn sm" data-go="g">📐 ${g?esc(g.t):'文法'}</button>
+        </div>
+      </div>`;
+    row.querySelector('.whead').onclick=()=>{
+      const open = S.openW!==w;
+      S.openW = open ? w : null; save(); jump = open ? 'wk-'+w : null; render();
+    };
+    row.querySelector('[data-go="v"]').onclick=()=>goto('vocab',{wk:String(w),lv:'all',st:'all',q:''});
+    row.querySelector('[data-go="p"]').onclick=()=>goto('phrase',{pwk:String(w),pq:''});
+    row.querySelector('[data-go="g"]').onclick=()=>goto('grammar',{openG:w},'g-'+w);
+    const box=row.querySelector('.tasks');
+    ts.forEach(t=>{
+      const k=w+'/'+t.id, on=!!S.tasks[k];
+      const lb=el('label','task'+(on?' done':''));
+      lb.innerHTML=`<input type="checkbox" ${on?'checked':''}><span><span class="tx">${esc(t.tx)}</span><span class="tg">${esc(t.tg)}</span></span>`;
+      lb.querySelector('input').onchange=e=>{
+        if(e.target.checked) S.tasks[k]=1; else delete S.tasks[k];
+        save(); render();
+      };
+      box.appendChild(lb);
+    });
+    v.appendChild(row);
+  }
+}
+
+/* ============ 單字庫 ============ */
+function renderVocab(){
+  const v=document.getElementById('v-vocab'); v.innerHTML='';
+  const learned=VOCAB.filter(x=>S.words[x.w]).length;
+  const head=el('div');
+  head.innerHTML=`<h2 class="sec">單字庫<span class="n">共 ${VOCAB.length} 字 · 已學會 ${learned} 字</span></h2>`;
+  v.appendChild(head);
+
+  const tools=el('div','tools');
+  tools.innerHTML=`
+    <input type="search" id="q" placeholder="搜尋單字或中文…" value="${esc(S.q)}">
+    <select id="flv">
+      <option value="all">全部等級</option><option value="1">基礎</option><option value="2">中階</option><option value="3">高階</option>
+    </select>
+    <select id="fwk"><option value="all">全部週次</option>${Array.from({length:24},(_,i)=>`<option value="${i+1}">第 ${i+1} 週 · ${WEEK_THEME[i]}</option>`).join('')}</select>
+    <div class="seg">
+      <button data-st="all">全部</button><button data-st="no">未學會</button><button data-st="yes">已學會</button>
+    </div>
+    <button class="btn" id="flip">${S.flip?'顯示解釋':'遮住解釋（卡片模式）'}</button>`;
+  v.appendChild(tools);
+  tools.querySelector('#flv').value=S.lv;
+  tools.querySelector('#fwk').value=S.wk;
+  tools.querySelectorAll('.seg button').forEach(b=>{
+    if(b.dataset.st===S.st) b.classList.add('on');
+    b.onclick=()=>{S.st=b.dataset.st;save();render();};
+  });
+  const qi=tools.querySelector('#q');
+  qi.oninput=e=>{S.q=e.target.value; save(); drawList();};
+  tools.querySelector('#flv').onchange=e=>{S.lv=e.target.value;save();drawList();};
+  tools.querySelector('#fwk').onchange=e=>{S.wk=e.target.value;save();drawList();};
+  tools.querySelector('#flip').onclick=()=>{S.flip=!S.flip;save();render();};
+
+  if(S.wk!=='all'){
+    const bar=el('div','qlinks');
+    bar.style.cssText='border:0;padding:0;margin:0 0 14px';
+    bar.innerHTML=`<span class="tiny muted" style="align-self:center;margin-right:3px">目前只顯示第 ${S.wk} 週 · ${WEEK_THEME[+S.wk-1]}</span>
+      <button class="btn sm" data-back>← 回到該週任務</button>
+      <button class="btn sm" data-all>顯示全部單字</button>`;
+    bar.querySelector('[data-back]').onclick=()=>goto('week',{openW:+S.wk},'wk-'+S.wk);
+    bar.querySelector('[data-all]').onclick=()=>{S.wk='all';save();render();};
+    v.appendChild(bar);
+  }
+
+  const list=el('div','vlist'+(S.flip?' hidden-body':''));
+  v.appendChild(list);
+
+  function drawList(){
+    const q=S.q.trim().toLowerCase();
+    const rows=VOCAB.filter(x=>{
+      if(S.lv!=='all' && x.lv!==+S.lv) return false;
+      if(S.wk!=='all' && x.wk!==+S.wk) return false;
+      if(S.st==='yes' && !S.words[x.w]) return false;
+      if(S.st==='no' && S.words[x.w]) return false;
+      if(q){
+        const hay=(x.w+' '+x.pos.map(p=>p.zh).join(' ')+' '+x.note).toLowerCase();
+        if(!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    list.innerHTML='';
+    if(!rows.length){ list.appendChild(el('div','empty','沒有符合條件的單字')); return; }
+    rows.forEach(x=>{
+      const on=!!S.words[x.w];
+      const c=el('div','v'+(on?' ok':''));
+      c.innerHTML=`
+        <div class="vtop">
+          <span class="vw">${esc(x.w)}</span>
+          <span class="vkk">${esc(x.kk)}</span>
+          <span class="sp"></span>
+          <span class="badge l${x.lv}">${LV[x.lv]}</span>
+          <span class="badge">W${x.wk}</span>
+          <label class="vchk"><input type="checkbox" ${on?'checked':''}>學會了</label>
+        </div>
+        <div class="flip">▸ 顯示解釋</div>
+        <div class="vbody">
+          ${x.pos.map(p=>`<div class="pos">
+            <div class="posl">${esc(p.p)}<em>${esc(p.zh)}</em></div>
+            <div class="ex">${esc(p.ex)}<span class="zh">${esc(p.exzh)}</span></div>
+          </div>`).join('')}
+          ${formsHTML(x.w)}
+        </div>
+        <div class="note">${x.note.replace(/【([^】]+)】/g,'<b>【$1】</b>')}</div>`;
+      c.querySelector('.vchk input').onchange=e=>{
+        if(e.target.checked) S.words[x.w]=1; else delete S.words[x.w];
+        save(); c.classList.toggle('ok',e.target.checked);
+        head.querySelector('.n').textContent=`共 ${VOCAB.length} 字 · 已學會 ${VOCAB.filter(y=>S.words[y.w]).length} 字`;
+      };
+      c.querySelector('.flip').onclick=()=>c.classList.add('reveal');
+      list.appendChild(c);
+    });
+  }
+  drawList();
+}
+
+/* ============ 片語庫 ============ */
+function renderPhrase(){
+  const v=document.getElementById('v-phrase'); v.innerHTML='';
+  const head=el('div');
+  head.innerHTML=`<h2 class="sec">片語庫<span class="n">共 ${PHRASES.length} 則 · 多益高頻片語動詞與固定搭配</span></h2>`;
+  v.appendChild(head);
+
+  const tools=el('div','tools');
+  tools.innerHTML=`<input type="search" id="pq" placeholder="搜尋片語或中文…" value="${esc(S.pq||'')}">
+    <select id="pwk"><option value="all">全部週次</option>${Array.from({length:24},(_,i)=>`<option value="${i+1}">第 ${i+1} 週</option>`).join('')}</select>`;
+  v.appendChild(tools);
+  tools.querySelector('#pwk').value=S.pwk||'all';
+
+  if(S.pwk&&S.pwk!=='all'){
+    const bar=el('div','qlinks');
+    bar.style.cssText='border:0;padding:0;margin:0 0 14px';
+    bar.innerHTML=`<span class="tiny muted" style="align-self:center;margin-right:3px">目前只顯示第 ${S.pwk} 週 · ${WEEK_THEME[+S.pwk-1]}</span>
+      <button class="btn sm" data-back>← 回到該週任務</button>
+      <button class="btn sm" data-all>顯示全部片語</button>`;
+    bar.querySelector('[data-back]').onclick=()=>goto('week',{openW:+S.pwk},'wk-'+S.pwk);
+    bar.querySelector('[data-all]').onclick=()=>{S.pwk='all';save();render();};
+    v.appendChild(bar);
+  }
+
+  const list=el('div','vlist'); v.appendChild(list);
+  function draw(){
+    const q=(S.pq||'').trim().toLowerCase(), wk=S.pwk||'all';
+    const rows=PHRASES.filter(x=>{
+      if(wk!=='all' && x.wk!==+wk) return false;
+      if(q && !(x.p+' '+x.zh+' '+x.note).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    list.innerHTML='';
+    if(!rows.length){ list.appendChild(el('div','empty','沒有符合條件的片語')); return; }
+    rows.forEach(x=>{
+      const c=el('div','v');
+      c.innerHTML=`
+        <div class="vtop">
+          <span class="vw" style="font-size:17px">${esc(x.p)}</span>
+          <span class="vkk">${esc(x.kk)}</span>
+          <span class="sp"></span>
+          <span class="badge l${x.lv}">${LV[x.lv]}</span><span class="badge">W${x.wk}</span>
+        </div>
+        <div class="vbody">
+          <div class="posl" style="margin-bottom:5px">片語<em>${esc(x.zh)}</em></div>
+          <div class="ex">${esc(x.ex)}<span class="zh">${esc(x.exzh)}</span></div>
+        </div>
+        <div class="note">${esc(x.note)}</div>`;
+      list.appendChild(c);
+    });
+  }
+  tools.querySelector('#pq').oninput=e=>{S.pq=e.target.value;save();draw();};
+  tools.querySelector('#pwk').onchange=e=>{S.pwk=e.target.value;save();draw();};
+  draw();
+}
+
+/* ============ 文法 ============ */
+function renderGrammar(){
+  const v=document.getElementById('v-grammar'); v.innerHTML='';
+  v.innerHTML=`<h2 class="sec">文法教學<span class="n">24 單元 · 每單元含教學、例句、用法說明與多益考點</span></h2>`;
+  GRAMMAR.forEach(g=>{
+    const d=el('div','g'+(S.openG===g.wk?' open':''));
+    d.id='g-'+g.wk;
+    d.innerHTML=`
+      <div class="ghead">
+        <div class="wno">W${String(g.wk).padStart(2,'0')}</div>
+        <div class="gt">${esc(g.t)}</div>
+        <span class="badge l${g.lv}">${LV[g.lv]}</span>
+      </div>
+      <div class="gbody">
+        <div class="teach">${g.teach.map(p=>`<p>${p}</p>`).join('')}</div>
+        ${g.pts.map(p=>`<div class="pt">
+          <div class="r">${esc(p.r)}</div>
+          <div class="d">${esc(p.d)}</div>
+          <div class="e">${p.ex}<span class="zh">${esc(p.exzh)}</span></div>
+        </div>`).join('')}
+        <div class="trap">${esc(g.trap).replace(/【([^】]+)】/g,'<b>【$1】</b>')}</div>
+        <div class="qlinks"><button class="btn sm" data-back>← 回到第 ${g.wk} 週任務</button></div>
+      </div>`;
+    d.querySelector('.ghead').onclick=()=>{
+      const open = S.openG!==g.wk;
+      S.openG = open ? g.wk : null; save(); jump = open ? 'g-'+g.wk : null; render();
+    };
+    d.querySelector('[data-back]').onclick=()=>goto('week',{openW:g.wk},'wk-'+g.wk);
+    v.appendChild(d);
+  });
+}
+
+/* ============ 讀書計畫 ============ */
+function renderPlan(){
+  document.getElementById('v-plan').innerHTML=`
+  <h2 class="sec">450 → 800 完整讀書計畫<span class="n">24 週 · 三階段</span></h2>
+
+  <div class="phase">
+    <h4>整體策略</h4>
+    <div class="pm">WHY THIS WORKS</div>
+    <p class="small" style="color:var(--ink2)">450 分的瓶頸通常不是「題目做太少」，而是三件事：單字量不足（約 2,000–2,500 字）、文法規則沒有系統、聽力只聽得懂片段。所以這份計畫的順序是 <b>先補單字與文法 → 再用題目驗證 → 最後練速度與耐力</b>。你目前用刷刷庫刷題的習慣很好，但單純刷題在 450 分階段邊際效益低，必須搭配「錯題歸因」才會轉成分數。</p>
+    <table>
+      <tr><th>階段</th><th>週次</th><th>目標分數</th><th>重點</th></tr>
+      <tr><td><b>第一階段</b><br>打底</td><td>W1–8</td><td>450 → 550</td><td>基礎商用單字 + 八大詞性／時態／被動。題目以 Part 5、Part 2 為主，先把「送分題」穩住</td></tr>
+      <tr><td><b>第二階段</b><br>擴張</td><td>W9–16</td><td>550 → 680</td><td>中階單字 + 介系詞搭配、連接詞、關係子句。加入 Part 3、Part 4、Part 7 單篇，開始限時</td></tr>
+      <tr><td><b>第三階段</b><br>衝刺</td><td>W17–24</td><td>680 → 750–800</td><td>高階單字與易混淆字 + 分詞、假設語氣、倒裝。雙週一次全真模擬，練 2 小時耐力</td></tr>
+    </table>
+  </div>
+
+  <div class="ph">每週時間分配（約 7.5 小時／週）</div>
+  <table>
+    <tr><th>項目</th><th>時數</th><th>建議安排</th><th>做法</th></tr>
+    <tr><td><b>單字</b></td><td>2.0 hr</td><td>週一～週五，每天 20–25 分</td><td>第一輪精讀（音標唸出聲＋例句），週四第二輪用本站卡片模式自測</td></tr>
+    <tr><td><b>片語</b></td><td>0.5 hr</td><td>週二、週四各 15 分</td><td>每則自己造一句，片語整組記不拆開</td></tr>
+    <tr><td><b>文法</b></td><td>1.0 hr</td><td>週一或週六 1 小時</td><td>先讀教學 → 對照例句 → 讀「多益考點」→ 當週刷題時驗證</td></tr>
+    <tr><td><b>刷刷庫刷題</b></td><td>2.5 hr</td><td>每天 30 分 + 週末加強</td><td>按本站每週任務清單，寧可少題也要檢討</td></tr>
+    <tr><td><b>錯題檢討</b></td><td>1.0 hr</td><td>週日 1 小時</td><td>最關鍵的 1 小時。只寫「錯因」不抄題目</td></tr>
+    <tr><td><b>聽力浸泡</b></td><td>0.5 hr</td><td>通勤時間</td><td>重聽已做過的 Part 3／4 音檔，不看文字</td></tr>
+  </table>
+
+  <div class="ph">三個一定要做的習慣</div>
+  <ul class="pl">
+    <li><b>錯題本只寫「錯因」</b>：不要抄整題。寫成一句規則，例如「看到 since + 年份要用現在完成式，我選成過去式」。同一個錯因出現第二次，就代表那條規則還沒內化，要回文法單元重讀。</li>
+    <li><b>單字要唸出聲</b>：多益聽力和閱讀共用同一套字彙。只用眼睛看，聽力永遠聽不出來。每個單字照著 KK 音標唸三次，重音位置要唸對（特別是「名前動後」那幾個字：record、increase、estimate、refund、contract、survey）。</li>
+    <li><b>限時是從第二階段開始的必修</b>：Part 5 每題 20 秒、Part 7 單篇每篇 2 分鐘。450 分的人常常是「做得完但沒時間檢查」或「Part 7 做不完」，限時訓練比多做題有效。</li>
+  </ul>
+
+  <div class="ph">本站資料庫規模</div>
+  <table>
+    <tr><th>類別</th><th>數量</th><th>內容</th></tr>
+    <tr><td>單字 · 基礎</td><td>${VOCAB.filter(x=>x.lv===1).length} 字</td><td>辦公室、招聘、訂單、客服等日常商務高頻字</td></tr>
+    <tr><td>單字 · 中階</td><td>${VOCAB.filter(x=>x.lv===2).length} 字</td><td>行銷、財務、合約、人資、旅遊等情境字</td></tr>
+    <tr><td>單字 · 高階</td><td>${VOCAB.filter(x=>x.lv===3).length} 字</td><td>正式商業用語、數據描述、易混淆字</td></tr>
+    <tr><td>片語</td><td>${PHRASES.length} 則</td><td>片語動詞、介系詞固定搭配、商業書信慣用語</td></tr>
+    <tr><td>文法</td><td>24 單元</td><td>詞性 → 時態 → 被動 → 子句 → 分詞 → 假設語氣 → 解題策略</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:6px">每個單字都含 KK 音標、全部常用詞性、各詞性的例句與中譯，以及用法說明（搭配詞、易混淆字、多益考點）。</p>
+
+  <div class="ph">檢核點：什麼時候該報名考試</div>
+  <ul class="pl">
+    <li><b>第 8 週末</b>：做一次官方模擬題。若 Part 5 正確率 &lt; 60%，先不要往下走，把文法 W1–8 重讀一遍。</li>
+    <li><b>第 16 週末</b>：做第二次模擬。目標 650+。此時可以先報名「第 20 週左右」的考試當練兵。</li>
+    <li><b>第 20–24 週</b>：每兩週一次完整模擬，分數穩定在 720 以上再報正式考。多益成績兩年有效，不急著一次到位。</li>
+  </ul>`;
+}
+
+/* ============ render ============ */
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===S.tab));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  document.getElementById('v-'+S.tab).classList.add('on');
+  if(S.tab==='home') renderHome();
+  if(S.tab==='week') renderWeek();
+  if(S.tab==='vocab') renderVocab();
+  if(S.tab==='phrase') renderPhrase();
+  if(S.tab==='grammar') renderGrammar();
+  if(S.tab==='plan') renderPlan();
+  document.getElementById('f-v').textContent=VOCAB.length;
+  document.getElementById('f-p').textContent=PHRASES.length;
+  requestAnimationFrame(doJump);
+}
+
+/* 版本更新時保留目前畫面狀態 */
+window.claude?.hot?.snapshot?.(()=>({tab:S.tab,q:S.q,lv:S.lv,wk:S.wk,st:S.st,flip:S.flip,openW:S.openW,openG:S.openG,pq:S.pq,pwk:S.pwk}));
+function start(d){ if(d&&typeof d==='object') Object.assign(S,d); render(); }
+if(window.claude?.hot?.ready) window.claude.hot.ready(start); else start({});
+</script>
+</body>
+</html>
