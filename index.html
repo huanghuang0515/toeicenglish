@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>多益 450 → 800 學習平台</title>
-<meta name="claude:search" content="A 24-week English study platform for TOEIC learners, with a weekly plan, a vocabulary bank showing KK phonetics, all parts of speech, example sentences, usage notes and a word-form table (verb principal parts, noun, adjective, adverb, preposition collocations), a phrase bank, grammar lessons, and progress tracking saved in the browser. Week cards link straight to that week's tasks, words, phrases and grammar unit, and each shows its own geometric flower — a different colour, petal shape and slow rotation for all 24 weeks — whose petals colour in as that week's tasks are checked off. Each week can be ticked off or cleared in one click, and finishing a week fills the screen with petals drifting down like snow. Words are grouped into basic, intermediate and advanced levels across 24 weekly themes. Clean minimal layout in ink and green, with flashcard mode and checkable weekly tasks. Also known as a TOEIC vocabulary and grammar tracker or English study dashboard.">
+<meta name="claude:search" content="A 24-week English study platform for TOEIC learners, with a weekly plan, a vocabulary bank showing KK phonetics, all parts of speech, example sentences, usage notes and a word-form table (verb principal parts, noun, adjective, adverb, preposition collocations), a phrase bank, grammar lessons, and progress tracking saved in the browser. Week cards link straight to that week's tasks, words, phrases and grammar unit, and each shows its own geometric flower — a different colour, petal shape and slow rotation for all 24 weeks — whose petals colour in as that week's tasks are checked off. Each week can be ticked off or cleared in one click, and finishing a week fills the screen with petals drifting down like snow. Every word and example sentence in the vocabulary list has a speaker button that reads it aloud in an American English voice, using the browser's built-in speech synthesis. Words are grouped into basic, intermediate and advanced levels across 24 weekly themes. Clean minimal layout in ink and green, with flashcard mode and checkable weekly tasks. Also known as a TOEIC vocabulary and grammar tracker or English study dashboard.">
 <style>
 :root{
   --bg:#FAF9F6; --card:#FFFFFF; --ink:#23262B; --ink2:#4A4F57; --muted:#868C96;
@@ -173,6 +173,28 @@ label.task span.tg{font-size:11px;color:var(--muted);display:block;margin-top:1p
 .posl em{font-style:normal;color:var(--ink);font-weight:600;margin-left:7px;font-size:13.5px}
 .ex{font-size:13.5px;color:var(--ink2);padding-left:11px;border-left:2px solid var(--line);margin-top:4px}
 .ex .zh{color:var(--muted);font-size:12.5px;display:block}
+/* 發音按鈕 */
+.spk{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:26px;height:26px;padding:0;align-self:center;
+  background:none;border:1px solid var(--line);border-radius:50%;
+  color:var(--muted);cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.spk svg{width:14px;height:14px}
+.spk svg .body{fill:currentColor}
+.spk svg .w1,.spk svg .w2{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.spk:hover{color:var(--ac);border-color:var(--ac3);background:var(--ac2)}
+.spk:focus-visible{outline:2px solid var(--ac3);outline-offset:2px}
+.spk.on{color:#fff;background:var(--ac);border-color:var(--ac)}
+.spk.on svg .w1{animation:spkw .9s ease-in-out infinite}
+.spk.on svg .w2{animation:spkw .9s ease-in-out .15s infinite}
+@keyframes spkw{0%,100%{opacity:.3}45%{opacity:1}}
+.spk.mini{width:20px;height:20px;border-color:transparent;margin-left:4px;vertical-align:-5px}
+.spk.mini svg{width:12px;height:12px}
+.spk.mini:hover{border-color:var(--ac3)}
+body.no-tts .spk{display:none}
+@media (prefers-reduced-motion:reduce){.spk.on svg .w1,.spk.on svg .w2{animation:none}}
 .note{margin-top:11px;background:var(--bg);border:1px solid var(--line2);border-radius:7px;padding:10px 12px;font-size:12.5px;color:var(--ink2);line-height:1.75}
 .note b{color:var(--ac)}
 .hidden-body .vbody,.hidden-body .note{display:none}
@@ -468,6 +490,66 @@ function tickSnow(){
   else { raf = null; ctx.clearRect(0,0,innerWidth,innerHeight); }
 }
 
+/* ===== 單字發音 =====
+   用瀏覽器內建的語音合成（Web Speech API），不需要外部服務、金鑰或音檔。
+   瀏覽器若不支援就把發音按鈕整個隱藏起來。 */
+const SPK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true">'
+  + '<path class="body" d="M8.6 2.3 5.1 5.2H2.6v5.6h2.5l3.5 2.9V2.3Z"/>'
+  + '<path class="w1" d="M10.9 6a2.9 2.9 0 0 1 0 4"/>'
+  + '<path class="w2" d="M12.8 4.2a5.5 5.5 0 0 1 0 7.6"/></svg>';
+
+const TTS = (() => {
+  const synth = window.speechSynthesis;
+  if(!synth || typeof SpeechSynthesisUtterance === 'undefined') return null;
+  let voice = null, cur = null;
+  // macOS 內建一堆搞笑語音（Bells、Boing、Zarvox…），它們同樣是 en-US 的本機語音，
+  // 不排掉的話在沒有 Samantha 的機器上就會被挑中，唸出來完全不能當發音範本。
+  const NOVELTY = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|kathy|organ|princess|ralph|fred|bruce|agnes|victoria|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+  const PREFERRED = /\b(samantha|ava|allison|susan|joelle|zira|aria|jenny|google us english|siri)\b/i;
+  function pickVoice(){
+    const en = synth.getVoices().filter(v => /^en[-_]?/i.test(v.lang));
+    if(!en.length) return;
+    const usable = en.filter(v => !NOVELTY.test(v.name));
+    const list = usable.length ? usable : en;
+    const score = v => {
+      let n = 0;
+      if(/^en[-_]us/i.test(v.lang)) n += 10;   // 單字庫標的是 KK 音標，優先美語
+      else if(/^en[-_]gb/i.test(v.lang)) n += 4;
+      if(v.localService) n += 3;               // 本機語音較快，離線也能用
+      if(PREFERRED.test(v.name)) n += 8;
+      return n;
+    };
+    voice = list.sort((a,b) => score(b) - score(a))[0];
+  }
+  pickVoice();
+  synth.addEventListener('voiceschanged', pickVoice);   // Chrome 的語音清單是非同步載入的
+  function stop(){
+    synth.cancel();
+    if(cur){ cur.classList.remove('on'); cur = null; }
+  }
+  function say(text, btn){
+    if(!text) return;
+    if(btn && btn === cur){ stop(); return; }            // 同一顆再按一次 = 停止
+    stop();
+    const u = new SpeechSynthesisUtterance(text);
+    if(voice) u.voice = voice;
+    u.lang = voice ? voice.lang : 'en-US';
+    u.rate = 0.92;                                       // 稍慢，聽得清楚每個音節
+    const done = () => { if(cur === btn){ btn && btn.classList.remove('on'); cur = null; } };
+    u.onend = done; u.onerror = done;
+    if(btn){ cur = btn; btn.classList.add('on'); }
+    if(synth.paused) synth.resume();
+    synth.speak(u);
+  }
+  return { say, stop, ok:true };
+})();
+
+function spkBtn(text, mini){
+  if(!TTS) return '';
+  return `<button class="spk${mini?' mini':''}" type="button" data-say="${esc(text)}"`
+       + ` title="播放發音" aria-label="播放發音：${esc(text)}">${SPK_SVG}</button>`;
+}
+
 function doJump(){
   if(!jump) return;
   const n=document.getElementById(jump); jump=null;
@@ -722,6 +804,7 @@ function renderVocab(){
       c.innerHTML=`
         <div class="vtop">
           <span class="vw">${esc(x.w)}</span>
+          ${spkBtn(x.w)}
           <span class="vkk">${esc(x.kk)}</span>
           <span class="sp"></span>
           <span class="badge l${x.lv}">${LV[x.lv]}</span>
@@ -732,7 +815,7 @@ function renderVocab(){
         <div class="vbody">
           ${x.pos.map(p=>`<div class="pos">
             <div class="posl">${esc(p.p)}<em>${esc(p.zh)}</em></div>
-            <div class="ex">${esc(p.ex)}<span class="zh">${esc(p.exzh)}</span></div>
+            <div class="ex">${esc(p.ex)}${spkBtn(p.ex,true)}<span class="zh">${esc(p.exzh)}</span></div>
           </div>`).join('')}
           ${formsHTML(x.w)}
         </div>
@@ -909,6 +992,17 @@ function render(){
 
 /* 版本更新時保留目前畫面狀態 */
 window.claude?.hot?.snapshot?.(()=>({tab:S.tab,q:S.q,lv:S.lv,wk:S.wk,st:S.st,flip:S.flip,openW:S.openW,openG:S.openG,pq:S.pq,pwk:S.pwk}));
+/* 發音鈕用事件委派，清單重繪後不必重新綁定；
+   stopPropagation 是為了不要連帶觸發卡片上的其他點擊行為。 */
+if(!TTS) document.body.classList.add('no-tts');
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.spk');
+  if(!b || !TTS) return;
+  e.preventDefault(); e.stopPropagation();
+  TTS.say(b.dataset.say, b);
+});
+addEventListener('pagehide', () => TTS && TTS.stop());
+
 function start(d){ if(d&&typeof d==='object') Object.assign(S,d); render(); }
 if(window.claude?.hot?.ready) window.claude.hot.ready(start); else start({});
 </script>
