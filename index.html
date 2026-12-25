@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>多益 450 → 800 學習平台</title>
-<meta name="claude:search" content="A 24-week English study platform for TOEIC learners, with a weekly plan, a vocabulary bank showing KK phonetics, all parts of speech, example sentences, usage notes and a word-form table (verb principal parts, noun, adjective, adverb, preposition collocations), a phrase bank, grammar lessons, and progress tracking saved in the browser. Week cards link straight to that week's tasks, words, phrases and grammar unit. Words are grouped into basic, intermediate and advanced levels across 24 weekly themes. Clean minimal layout in ink and green, with flashcard mode and checkable weekly tasks. Also known as a TOEIC vocabulary and grammar tracker or English study dashboard.">
+<meta name="claude:search" content="A 24-week English study platform for TOEIC learners, with a weekly plan, a vocabulary bank showing KK phonetics, all parts of speech, example sentences, usage notes and a word-form table (verb principal parts, noun, adjective, adverb, preposition collocations), a phrase bank, grammar lessons, and progress tracking saved in the browser. Week cards link straight to that week's tasks, words, phrases and grammar unit, and each shows a geometric flower that opens petal by petal as the week's tasks are checked off; finishing a week sets off confetti. Words are grouped into basic, intermediate and advanced levels across 24 weekly themes. Clean minimal layout in ink and green, with flashcard mode and checkable weekly tasks. Also known as a TOEIC vocabulary and grammar tracker or English study dashboard.">
 <style>
 :root{
   --bg:#FAF9F6; --card:#FFFFFF; --ink:#23262B; --ink2:#4A4F57; --muted:#868C96;
@@ -14,6 +14,10 @@
   --r:10px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+/* 文字選取：淺綠底 + 強制深墨色文字，
+   不論原本是灰字、綠字或白字，選取後都保持高對比可讀 */
+::selection{background:#AEDCCF;color:#10211C;text-shadow:none}
+::-moz-selection{background:#AEDCCF;color:#10211C;text-shadow:none}
 body{
   background:var(--bg); color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
@@ -79,9 +83,24 @@ h2.sec .n{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
 .wk{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:9px 10px;cursor:pointer;text-align:left}
 .wk:hover{border-color:var(--ac3)}
 .wk .n{font-size:11px;color:var(--muted);letter-spacing:.04em}
-.wk .t{font-size:12.5px;line-height:1.45;margin:2px 0 7px;height:36px;overflow:hidden}
+.wk .t{font-size:12.5px;line-height:1.45;margin:2px 0 2px;height:36px;overflow:hidden}
 .wk.done{background:var(--ac2);border-color:#CFE2DC}
 .wk.cur{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+/* 幾何花朵：花瓣數依週次變化，開放程度 = 該週完成率 */
+.bloom{display:block;width:54px;height:54px;margin:1px auto 8px;overflow:visible}
+.bloom .pt{
+  fill:var(--ink);fill-opacity:.04;stroke:#CFC9BB;stroke-width:1;stroke-linejoin:round;
+  transform-box:view-box;transform-origin:28px 28px;
+  animation:bloom .5s both cubic-bezier(.22,.85,.3,1);
+}
+.bloom .pt.on{fill:var(--ac);fill-opacity:.17;stroke:var(--ac3);stroke-width:1.1}
+.bloom .pt.in.on{fill-opacity:.32}
+.bloom .core{fill:#CFC9BB;transform-box:view-box;transform-origin:28px 28px;animation:bloom .5s both}
+.bloom .core.on{fill:var(--ac)}
+.wk.done .bloom .pt.on{fill-opacity:.34}
+.wk.done .bloom .pt.in.on{fill-opacity:.5}
+@keyframes bloom{from{transform:scale(.25);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.bloom .pt,.bloom .core{animation:none}}
 
 /* ---------- weekly plan ---------- */
 .wrow{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
@@ -176,6 +195,13 @@ ul.pl li{margin:5px 0}
 .phase h4{font-size:14px;font-weight:650;margin-bottom:3px}
 .phase .pm{font-size:12px;color:var(--ac);letter-spacing:.03em;margin-bottom:9px}
 .empty{text-align:center;color:var(--muted);font-size:13.5px;padding:40px 0}
+.toast{
+  position:fixed;left:50%;bottom:34px;z-index:1000;pointer-events:none;
+  transform:translateX(-50%) translateY(10px);opacity:0;
+  background:var(--ink);color:#fff;font-size:13.5px;padding:10px 20px;border-radius:99px;
+  box-shadow:0 6px 20px rgba(35,38,43,.2);transition:opacity .25s,transform .25s;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 footer.wrap{border-top:1px solid var(--line);padding-top:20px;padding-bottom:28px;font-size:12px;color:var(--muted);text-align:center}
 @media(max-width:600px){
   .wrap{padding:0 14px}
@@ -290,6 +316,84 @@ function goto(tab,opts,target){    // 切換分頁 + 設定篩選 + 捲到對應
   S.tab=tab; Object.assign(S,opts||{}); jump=target||null; save(); render();
   if(!target) window.scrollTo({top:0,behavior:'smooth'});
 }
+/* ===== 幾何花朵 =====
+   花瓣數 5–8 依週次變化，外圈長瓣 + 內圈短瓣（錯開半格），
+   填滿的瓣數 = 該週完成率。 */
+function flowerSVG(w,prog){
+  const p = 5 + (w % 4), total = p*2, filled = Math.round(total*prog/100), C = 28;
+  const petal = (len,wide) =>
+    `M${C},${C} C${C+wide},${C-len*.45} ${C+wide},${C-len*.82} ${C},${C-len}`+
+    ` C${C-wide},${C-len*.82} ${C-wide},${C-len*.45} ${C},${C}Z`;
+  let s = '';
+  for(let i=0;i<p;i++){                       // 外圈
+    const on = i < Math.min(filled,p);
+    s += `<g transform="rotate(${i*360/p} ${C} ${C})"><path class="pt${on?' on':''}"`+
+         ` style="animation-delay:${i*45}ms" d="${petal(22,7)}"/></g>`;
+  }
+  for(let i=0;i<p;i++){                       // 內圈，錯開半格
+    const on = (p+i) < filled;
+    s += `<g transform="rotate(${i*360/p + 180/p} ${C} ${C})"><path class="pt in${on?' on':''}"`+
+         ` style="animation-delay:${(p+i)*45}ms" d="${petal(13,4.6)}"/></g>`;
+  }
+  s += `<circle class="core${prog===100?' on':''}" cx="${C}" cy="${C}" r="3.4"`+
+       ` style="animation-delay:${total*45}ms"/>`;
+  return `<svg class="bloom" viewBox="0 0 56 56" aria-hidden="true">${s}</svg>`;
+}
+
+/* ===== 撒花特效 ===== */
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CONFETTI_COLORS = ['#2E6B5E','#4A8C7C','#8FBFB2','#C9A227','#9A6B2F','#E2C275','#D7E7E1'];
+let cvs, ctx, parts = [], raf = null;
+function sizeCanvas(){
+  if(!cvs) return;
+  const d = window.devicePixelRatio || 1;
+  cvs.width = innerWidth*d; cvs.height = innerHeight*d;
+  ctx.setTransform(d,0,0,d,0,0);
+}
+function celebrate(el,big){
+  if(REDUCED) return;
+  if(!cvs){
+    cvs = document.createElement('canvas');
+    cvs.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999';
+    document.body.appendChild(cvs);
+    ctx = cvs.getContext('2d');
+    sizeCanvas(); addEventListener('resize',sizeCanvas);
+  }
+  const r = el ? el.getBoundingClientRect() : {left:innerWidth/2,top:innerHeight/3,width:0,height:0};
+  const ox = r.left + r.width/2, oy = r.top + r.height/2;
+  const n = big ? 190 : 95;
+  for(let i=0;i<n;i++){
+    const a = -Math.PI/2 + (Math.random()-.5)*(big?Math.PI*1.7:Math.PI*1.15);
+    const sp = (big?7:5) + Math.random()*(big?9:7);
+    parts.push({
+      x:ox, y:oy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
+      w:4+Math.random()*5, h:6+Math.random()*7,
+      c:CONFETTI_COLORS[(Math.random()*CONFETTI_COLORS.length)|0],
+      rot:Math.random()*Math.PI*2, vr:(Math.random()-.5)*.32,
+      life:0, max:(big?160:115)+Math.random()*55,
+      round:Math.random()<.3
+    });
+  }
+  if(!raf) raf = requestAnimationFrame(tickConfetti);
+}
+function tickConfetti(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(p=>p.life < p.max && p.y < innerHeight+60);
+  for(const p of parts){
+    p.life++; p.vy += .22; p.vx *= .992; p.vy *= .992;
+    p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+    const fade = p.life > p.max*.65 ? 1-(p.life-p.max*.65)/(p.max*.35) : 1;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0,fade);
+    ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c;
+    if(p.round){ ctx.beginPath(); ctx.arc(0,0,p.w/2,0,Math.PI*2); ctx.fill(); }
+    else ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    ctx.restore();
+  }
+  if(parts.length) raf = requestAnimationFrame(tickConfetti);
+  else { raf = null; ctx.clearRect(0,0,innerWidth,innerHeight); }
+}
+
 function doJump(){
   if(!jump) return;
   const n=document.getElementById(jump); jump=null;
@@ -304,6 +408,18 @@ const pct=(a,b)=>b?Math.round(a/b*100):0;
 function weekDone(w){
   const ts=weekTasks(w); const d=ts.filter(t=>S.tasks[w+'/'+t.id]).length;
   return {d,n:ts.length,p:pct(d,ts.length)};
+}
+function doneWeeks(){            // 已 100% 完成的週數
+  let n=0; for(let w=1;w<=24;w++) if(weekDone(w).p===100) n++;
+  return n;
+}
+let toastEl=null, toastT=null;
+function toast(msg){
+  if(!toastEl){ toastEl=el('div','toast'); document.body.appendChild(toastEl); }
+  toastEl.textContent=msg;
+  requestAnimationFrame(()=>toastEl.classList.add('on'));
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>toastEl.classList.remove('on'),2600);
 }
 function curWeek(){
   for(let w=1;w<=24;w++){const x=weekDone(w); if(x.p<100) return w;}
@@ -377,6 +493,7 @@ function renderHome(){
     const b=el('button','wk'+(x.p===100?' done':'')+(w===cw?' cur':''));
     b.innerHTML=`<div class="n">WEEK ${String(w).padStart(2,'0')}</div>
       <div class="t">${WEEK_THEME[w-1]}</div>
+      ${flowerSVG(w,x.p)}
       <div class="bar"><i style="width:${x.p}%"></i></div>`;
     b.onclick=()=>goto('week',{openW:w},'wk-'+w);
     gw.appendChild(b);
@@ -430,8 +547,16 @@ function renderWeek(){
       const lb=el('label','task'+(on?' done':''));
       lb.innerHTML=`<input type="checkbox" ${on?'checked':''}><span><span class="tx">${esc(t.tx)}</span><span class="tg">${esc(t.tg)}</span></span>`;
       lb.querySelector('input').onchange=e=>{
+        const pBefore=weekDone(w).p, allBefore=doneWeeks();
         if(e.target.checked) S.tasks[k]=1; else delete S.tasks[k];
-        save(); render();
+        save();
+        const pAfter=weekDone(w).p, allAfter=doneWeeks();
+        if(pBefore<100 && pAfter===100){                 // 本週剛剛完成
+          const all = allBefore<24 && allAfter===24;     // 24 週全數完成
+          celebrate(e.target, all);
+          toast(all ? '24 週全部完成，你做到了 🎉' : `第 ${w} 週完成了 🎉`);
+        }
+        render();
       };
       box.appendChild(lb);
     });
