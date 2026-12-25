@@ -31,9 +31,15 @@ body{
    （Retina 之類 devicePixelRatio>1 的螢幕尤其明顯），捲動過程中底色就會從
    那半格透出來，看起來像 header 和內容之間裂開一條會閃動的縫。 */
 header{
-  border-bottom:1px solid var(--line);background:var(--card);
+  border-bottom:1px solid #DDD9D0;background:var(--card);
   position:sticky;top:0;z-index:50;
-  box-shadow:0 3px 10px rgba(35,38,43,.045);
+  /* 這裡刻意不用 box-shadow。Chrome 會把 sticky 元素提升成獨立的合成圖層，
+     而圖層邊界會把陰影的模糊範圍一起算進去；捲動時那塊區域沒被正確重繪，
+     就會殘留 header 的白底，在 header 下方留下一條時有時無的白縫。
+     陰影有幾 px 模糊，那條縫就有幾 px 寬。分隔感改用 1px 邊框處理。
+     will-change 讓 Chrome 一開始就把 header 放在固定的合成圖層上，
+     不要在捲動途中反覆升降圖層。 */
+  will-change:transform;
 }
 .hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
 .brand{display:flex;align-items:baseline;gap:10px}
