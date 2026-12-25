@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>多益 450 → 800 學習平台</title>
-<meta name="claude:search" content="A 24-week English study platform for TOEIC learners, with a weekly plan, a vocabulary bank showing KK phonetics, all parts of speech, example sentences, usage notes and a word-form table (verb principal parts, noun, adjective, adverb, preposition collocations), a phrase bank, grammar lessons, and progress tracking saved in the browser. Week cards link straight to that week's tasks, words, phrases and grammar unit, and each shows a geometric flower that opens petal by petal as the week's tasks are checked off; finishing a week sets off confetti. Words are grouped into basic, intermediate and advanced levels across 24 weekly themes. Clean minimal layout in ink and green, with flashcard mode and checkable weekly tasks. Also known as a TOEIC vocabulary and grammar tracker or English study dashboard.">
+<meta name="claude:search" content="A 24-week English study platform for TOEIC learners, with a weekly plan, a vocabulary bank showing KK phonetics, all parts of speech, example sentences, usage notes and a word-form table (verb principal parts, noun, adjective, adverb, preposition collocations), a phrase bank, grammar lessons, and progress tracking saved in the browser. Week cards link straight to that week's tasks, words, phrases and grammar unit, and each shows its own geometric flower — a different colour, petal shape and slow rotation for all 24 weeks — whose petals colour in as that week's tasks are checked off. Each week can be ticked off or cleared in one click, and finishing a week fills the screen with petals drifting down like snow. Words are grouped into basic, intermediate and advanced levels across 24 weekly themes. Clean minimal layout in ink and green, with flashcard mode and checkable weekly tasks. Also known as a TOEIC vocabulary and grammar tracker or English study dashboard.">
 <style>
 :root{
   --bg:#FAF9F6; --card:#FFFFFF; --ink:#23262B; --ink2:#4A4F57; --muted:#868C96;
@@ -86,21 +86,30 @@ h2.sec .n{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
 .wk .t{font-size:12.5px;line-height:1.45;margin:2px 0 2px;height:36px;overflow:hidden}
 .wk.done{background:var(--ac2);border-color:#CFE2DC}
 .wk.cur{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
-/* 幾何花朵：花瓣數依週次變化，開放程度 = 該週完成率 */
-.bloom{display:block;width:54px;height:54px;margin:1px auto 8px;overflow:visible}
+/* 幾何花朵：24 週各有不同的色相、花瓣造型與旋轉動效；有進度才開花 */
+.bloom{display:block;width:56px;height:56px;margin:1px auto 8px;overflow:visible;transform-origin:50% 50%}
 .bloom .pt{
-  fill:var(--ink);fill-opacity:.04;stroke:#CFC9BB;stroke-width:1;stroke-linejoin:round;
+  stroke-width:1.1;stroke-linejoin:round;
   transform-box:view-box;transform-origin:28px 28px;
-  animation:bloom .5s both cubic-bezier(.22,.85,.3,1);
+  animation:bloomin .62s both cubic-bezier(.2,.9,.28,1);
 }
-.bloom .pt.on{fill:var(--ac);fill-opacity:.17;stroke:var(--ac3);stroke-width:1.1}
-.bloom .pt.in.on{fill-opacity:.32}
-.bloom .core{fill:#CFC9BB;transform-box:view-box;transform-origin:28px 28px;animation:bloom .5s both}
-.bloom .core.on{fill:var(--ac)}
-.wk.done .bloom .pt.on{fill-opacity:.34}
-.wk.done .bloom .pt.in.on{fill-opacity:.5}
-@keyframes bloom{from{transform:scale(.25);opacity:0}to{transform:scale(1);opacity:1}}
-@media (prefers-reduced-motion:reduce){.bloom .pt,.bloom .core{animation:none}}
+.bloom .core{transform-box:view-box;transform-origin:28px 28px;animation:bloomin .62s both}
+.bloom .seed{fill:none;stroke:#DCD7CB;stroke-width:1.2;stroke-dasharray:2 3.4}
+@keyframes bloomin{from{transform:rotate(-50deg) scale(.12);opacity:0}to{transform:none;opacity:1}}
+/* 四種持續動效 ×（正／逆向）×（26–68 秒）＝ 每週都不一樣 */
+@keyframes fspin{to{transform:rotate(360deg)}}
+@keyframes fsway{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(15deg)}}
+@keyframes fpulse{0%,100%{scale:1}50%{scale:1.08}}
+.bloom.m0{animation:fspin var(--dur) linear infinite}
+.bloom.m1{animation:fspin var(--dur) linear infinite,fpulse 6.5s ease-in-out infinite}
+.bloom.m2{animation:fsway calc(var(--dur)/5) ease-in-out infinite}
+.bloom.m3{animation:fspin var(--dur) cubic-bezier(.45,.05,.55,.95) infinite}
+.bloom.rev{animation-direction:reverse}
+@media (prefers-reduced-motion:reduce){
+  .bloom,.bloom .pt,.bloom .core{animation:none!important}
+}
+/* 整週批次操作 */
+.wtools{display:flex;gap:7px;justify-content:flex-end;margin:12px 0 -2px}
 
 /* ---------- weekly plan ---------- */
 .wrow{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
@@ -317,32 +326,65 @@ function goto(tab,opts,target){    // 切換分頁 + 設定篩選 + 捲到對應
   if(!target) window.scrollTo({top:0,behavior:'smooth'});
 }
 /* ===== 幾何花朵 =====
-   花瓣數 5–8 依週次變化，外圈長瓣 + 內圈短瓣（錯開半格），
-   填滿的瓣數 = 該週完成率。 */
+   24 週各有自己的色相、花瓣造型、圈數與動效；完成率決定長出幾片花瓣。 */
+const PETAL = [
+  // 尖瓣
+  (C,L,W)=>`M${C},${C} C${C+W},${C-L*.45} ${C+W},${C-L*.82} ${C},${C-L} C${C-W},${C-L*.82} ${C-W},${C-L*.45} ${C},${C}Z`,
+  // 圓瓣
+  (C,L,W)=>`M${C},${C} C${C+W*1.55},${C-L*.14} ${C+W*1.3},${C-L*.88} ${C},${C-L} C${C-W*1.3},${C-L*.88} ${C-W*1.55},${C-L*.14} ${C},${C}Z`,
+  // 水滴
+  (C,L,W)=>`M${C},${C} C${C+W*.42},${C-L*.58} ${C+W*1.45},${C-L*.7} ${C},${C-L} C${C-W*1.45},${C-L*.7} ${C-W*.42},${C-L*.58} ${C},${C}Z`,
+  // 菱形（直線切面）
+  (C,L,W)=>`M${C},${C} L${C+W},${C-L*.46} L${C},${C-L} L${C-W},${C-L*.46}Z`,
+  // 細針
+  (C,L,W)=>`M${C},${C} C${C+W*.42},${C-L*.38} ${C+W*.42},${C-L*.8} ${C},${C-L} C${C-W*.42},${C-L*.8} ${C-W*.42},${C-L*.38} ${C},${C}Z`,
+  // 風車（單側偏斜）
+  (C,L,W)=>`M${C},${C} C${C+W*1.3},${C-L*.3} ${C+W*.75},${C-L*.85} ${C},${C-L} C${C-W*.2},${C-L*.6} ${C-W*.5},${C-L*.25} ${C},${C}Z`
+];
+function flowerParams(w){
+  const i = w-1;
+  return {
+    hue   : Math.round((i*137.508) % 360),  // 黃金角 → 相鄰週色相差最大
+    petals: 5 + (i % 8),                    // 5–12 瓣
+    shape : i % PETAL.length,               // 6 種花瓣造型
+    rings : (i % 3 === 0) ? 1 : 2,          // 單圈或雙圈
+    motion: i % 4,                          // 4 種持續動效
+    rev   : i % 2 === 1,                    // 正轉／逆轉
+    dur   : 26 + (i % 7) * 7                // 26–68 秒轉一圈
+  };
+}
 function flowerSVG(w,prog){
-  const p = 5 + (w % 4), total = p*2, filled = Math.round(total*prog/100), C = 28;
-  const petal = (len,wide) =>
-    `M${C},${C} C${C+wide},${C-len*.45} ${C+wide},${C-len*.82} ${C},${C-len}`+
-    ` C${C-wide},${C-len*.82} ${C-wide},${C-len*.45} ${C},${C}Z`;
-  let s = '';
-  for(let i=0;i<p;i++){                       // 外圈
-    const on = i < Math.min(filled,p);
-    s += `<g transform="rotate(${i*360/p} ${C} ${C})"><path class="pt${on?' on':''}"`+
-         ` style="animation-delay:${i*45}ms" d="${petal(22,7)}"/></g>`;
+  const C = 28;
+  // 還沒有進度 → 留一顆虛線花苞，維持方格高度一致
+  if(prog <= 0)
+    return `<svg class="bloom" viewBox="0 0 56 56" aria-hidden="true"><circle class="seed" cx="${C}" cy="${C}" r="7"/></svg>`;
+  const P = flowerParams(w), shape = PETAL[P.shape];
+  const slots = P.petals * P.rings;
+  const grown = Math.max(1, Math.round(slots * prog / 100));
+  const stroke = `hsl(${P.hue} 46% 40%)`, fill = `hsl(${P.hue} 58% 54%)`;
+  const dim    = `hsl(${P.hue} 30% 72%)`;
+  // 整朵花的輪廓一律畫出來（維持對稱），完成的花瓣才上色
+  let s = '', k = 0;
+  for(let r=0; r<P.rings; r++){
+    const len = r ? 13.5 : 22, wid = r ? 4.8 : 7, off = r ? 180/P.petals : 0;
+    for(let j=0; j<P.petals; j++, k++){
+      const on = k < grown;
+      s += `<g transform="rotate(${(j*360/P.petals + off).toFixed(2)} ${C} ${C})">`
+         + `<path class="pt" d="${shape(C,len,wid)}"`
+         + ` style="animation-delay:${k*45}ms;fill:${on?fill:dim}`
+         + `;fill-opacity:${on?(r?.46:.28):.07};stroke:${on?stroke:dim}`
+         + `;stroke-width:${on?1.1:.9}"/></g>`;
+    }
   }
-  for(let i=0;i<p;i++){                       // 內圈，錯開半格
-    const on = (p+i) < filled;
-    s += `<g transform="rotate(${i*360/p + 180/p} ${C} ${C})"><path class="pt in${on?' on':''}"`+
-         ` style="animation-delay:${(p+i)*45}ms" d="${petal(13,4.6)}"/></g>`;
-  }
-  s += `<circle class="core${prog===100?' on':''}" cx="${C}" cy="${C}" r="3.4"`+
-       ` style="animation-delay:${total*45}ms"/>`;
-  return `<svg class="bloom" viewBox="0 0 56 56" aria-hidden="true">${s}</svg>`;
+  s += `<circle class="core" cx="${C}" cy="${C}" r="${prog===100?4:2.6}"`
+     + ` style="animation-delay:${slots*45}ms;fill:${prog===100?stroke:dim}"/>`;
+  return `<svg class="bloom m${P.motion}${P.rev?' rev':''}" style="--dur:${P.dur}s"`
+       + ` viewBox="0 0 56 56" aria-hidden="true">${s}</svg>`;
 }
 
-/* ===== 撒花特效 ===== */
+/* ===== 撒花特效：全畫面，像下雪一樣緩緩飄落後淡出 ===== */
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
-const CONFETTI_COLORS = ['#2E6B5E','#4A8C7C','#8FBFB2','#C9A227','#9A6B2F','#E2C275','#D7E7E1'];
+const PETAL_COLORS = ['#E79BB4','#F2B8C6','#D4A5D8','#A8CFC2','#EFC98A','#C3B0E0','#F0A6A6','#8FBFB2','#F7D8E0'];
 let cvs, ctx, parts = [], raf = null;
 function sizeCanvas(){
   if(!cvs) return;
@@ -350,7 +392,7 @@ function sizeCanvas(){
   cvs.width = innerWidth*d; cvs.height = innerHeight*d;
   ctx.setTransform(d,0,0,d,0,0);
 }
-function celebrate(el,big){
+function celebrate(big){
   if(REDUCED) return;
   if(!cvs){
     cvs = document.createElement('canvas');
@@ -359,38 +401,56 @@ function celebrate(el,big){
     ctx = cvs.getContext('2d');
     sizeCanvas(); addEventListener('resize',sizeCanvas);
   }
-  const r = el ? el.getBoundingClientRect() : {left:innerWidth/2,top:innerHeight/3,width:0,height:0};
-  const ox = r.left + r.width/2, oy = r.top + r.height/2;
-  const n = big ? 190 : 95;
+  const n = big ? 320 : 165;
+  const spread = big ? 900 : 560;        // 起始高度分散 → 花瓣陸續飄進畫面
   for(let i=0;i<n;i++){
-    const a = -Math.PI/2 + (Math.random()-.5)*(big?Math.PI*1.7:Math.PI*1.15);
-    const sp = (big?7:5) + Math.random()*(big?9:7);
+    const size = 6 + Math.random()*8;
     parts.push({
-      x:ox, y:oy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
-      w:4+Math.random()*5, h:6+Math.random()*7,
-      c:CONFETTI_COLORS[(Math.random()*CONFETTI_COLORS.length)|0],
-      rot:Math.random()*Math.PI*2, vr:(Math.random()-.5)*.32,
-      life:0, max:(big?160:115)+Math.random()*55,
-      round:Math.random()<.3
+      x : Math.random()*innerWidth,
+      y : -30 - Math.random()*spread,
+      vy: 1.7 + Math.random()*1.8,                 // 慢速下墜
+      w : size*(.5+Math.random()*.35), h: size,
+      c : PETAL_COLORS[(Math.random()*PETAL_COLORS.length)|0],
+      rot: Math.random()*Math.PI*2,
+      vr : (Math.random()-.5)*.045,                // 緩慢翻轉
+      amp: .25 + Math.random()*.55,                // 左右飄移幅度
+      per: 60 + Math.random()*90,                  // 飄移週期
+      ph : Math.random()*Math.PI*2,
+      op : .5 + Math.random()*.42,
+      round: Math.random() < .18,
+      life: 0
     });
   }
-  if(!raf) raf = requestAnimationFrame(tickConfetti);
+  if(!raf) raf = requestAnimationFrame(tickSnow);
 }
-function tickConfetti(){
+function tickSnow(){
   ctx.clearRect(0,0,innerWidth,innerHeight);
-  parts = parts.filter(p=>p.life < p.max && p.y < innerHeight+60);
+  parts = parts.filter(p => p.y < innerHeight + 40);
+  const fadeZone = innerHeight * .22;
   for(const p of parts){
-    p.life++; p.vy += .22; p.vx *= .992; p.vy *= .992;
-    p.x += p.vx; p.y += p.vy; p.rot += p.vr;
-    const fade = p.life > p.max*.65 ? 1-(p.life-p.max*.65)/(p.max*.35) : 1;
+    p.life++;
+    p.y += p.vy;
+    p.x += Math.sin(p.life/p.per + p.ph) * p.amp;  // 飄
+    p.rot += p.vr;
+    if(p.y < -20) continue;                        // 還在畫面外
+    let a = p.op;
+    if(p.y > innerHeight - fadeZone)               // 快落地時淡出
+      a *= Math.max(0, (innerHeight - p.y) / fadeZone);
+    if(a <= 0) continue;
     ctx.save();
-    ctx.globalAlpha = Math.max(0,fade);
-    ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c;
+    ctx.globalAlpha = a;
+    ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c;
     if(p.round){ ctx.beginPath(); ctx.arc(0,0,p.w/2,0,Math.PI*2); ctx.fill(); }
-    else ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    else {                                         // 花瓣形：兩段二次曲線
+      ctx.beginPath();
+      ctx.moveTo(0,-p.h/2);
+      ctx.quadraticCurveTo( p.w/1.5, 0, 0, p.h/2);
+      ctx.quadraticCurveTo(-p.w/1.5, 0, 0,-p.h/2);
+      ctx.fill();
+    }
     ctx.restore();
   }
-  if(parts.length) raf = requestAnimationFrame(tickConfetti);
+  if(parts.length) raf = requestAnimationFrame(tickSnow);
   else { raf = null; ctx.clearRect(0,0,innerWidth,innerHeight); }
 }
 
@@ -420,6 +480,17 @@ function toast(msg){
   requestAnimationFrame(()=>toastEl.classList.add('on'));
   clearTimeout(toastT);
   toastT=setTimeout(()=>toastEl.classList.remove('on'),2600);
+}
+/* 勾選前後比對：剛從未完成變成 100% 才撒花 */
+function progSnap(w){ return {p:weekDone(w).p, all:doneWeeks()}; }
+function finishWeek(w,snap){
+  save();
+  if(snap.p<100 && weekDone(w).p===100){
+    const all = snap.all<24 && doneWeeks()===24;
+    celebrate(all);
+    toast(all ? '24 週全部完成，你做到了 🎉' : `第 ${w} 週完成了 🎉`);
+  }
+  render();
 }
 function curWeek(){
   for(let w=1;w<=24;w++){const x=weekDone(w); if(x.p<100) return w;}
@@ -526,6 +597,10 @@ function renderWeek(){
           <div class="tiny muted" style="text-align:right;margin-top:3px">${x.d}/${x.n}</div></div>
       </div>
       <div class="wbody">
+        <div class="wtools">
+          <button class="btn sm" data-all>✓ 本週全部勾選</button>
+          <button class="btn sm" data-none>清除本週勾選</button>
+        </div>
         <div class="tasks"></div>
         <div class="qlinks">
           <span class="tiny muted" style="align-self:center;margin-right:3px">跳到本週內容 →</span>
@@ -541,22 +616,24 @@ function renderWeek(){
     row.querySelector('[data-go="v"]').onclick=()=>goto('vocab',{wk:String(w),lv:'all',st:'all',q:''});
     row.querySelector('[data-go="p"]').onclick=()=>goto('phrase',{pwk:String(w),pq:''});
     row.querySelector('[data-go="g"]').onclick=()=>goto('grammar',{openG:w},'g-'+w);
+    row.querySelector('[data-all]').onclick=()=>{
+      const snap=progSnap(w);
+      ts.forEach(t=>S.tasks[w+'/'+t.id]=1);
+      finishWeek(w,snap);
+    };
+    row.querySelector('[data-none]').onclick=()=>{
+      ts.forEach(t=>delete S.tasks[w+'/'+t.id]);
+      save(); render();
+    };
     const box=row.querySelector('.tasks');
     ts.forEach(t=>{
       const k=w+'/'+t.id, on=!!S.tasks[k];
       const lb=el('label','task'+(on?' done':''));
       lb.innerHTML=`<input type="checkbox" ${on?'checked':''}><span><span class="tx">${esc(t.tx)}</span><span class="tg">${esc(t.tg)}</span></span>`;
       lb.querySelector('input').onchange=e=>{
-        const pBefore=weekDone(w).p, allBefore=doneWeeks();
+        const snap=progSnap(w);
         if(e.target.checked) S.tasks[k]=1; else delete S.tasks[k];
-        save();
-        const pAfter=weekDone(w).p, allAfter=doneWeeks();
-        if(pBefore<100 && pAfter===100){                 // 本週剛剛完成
-          const all = allBefore<24 && allAfter===24;     // 24 週全數完成
-          celebrate(e.target, all);
-          toast(all ? '24 週全部完成，你做到了 🎉' : `第 ${w} 週完成了 🎉`);
-        }
-        render();
+        finishWeek(w,snap);
       };
       box.appendChild(lb);
     });
