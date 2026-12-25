@@ -25,20 +25,28 @@ body{
 }
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 
-/* ---------- header ---------- */
-header{border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:50;box-shadow:0 3px 10px rgba(35,38,43,.045)}
+/* ---------- header ----------
+   捲動時 header 固定在最上方。下面的行高全部寫成整數，是為了讓 header 的
+   總高度落在整數像素上：高度帶小數時，sticky 元素的下緣會停在半個實體像素
+   （Retina 之類 devicePixelRatio>1 的螢幕尤其明顯），捲動過程中底色就會從
+   那半格透出來，看起來像 header 和內容之間裂開一條會閃動的縫。 */
+header{
+  border-bottom:1px solid var(--line);background:var(--card);
+  position:sticky;top:0;z-index:50;
+  box-shadow:0 3px 10px rgba(35,38,43,.045);
+}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
 .brand{display:flex;align-items:baseline;gap:10px}
-.brand h1{font-size:17px;font-weight:650;letter-spacing:.01em}
-.brand span{font-size:12.5px;color:var(--muted);letter-spacing:.04em}
-.score{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2)}
+.brand h1{font-size:17px;font-weight:650;letter-spacing:.01em;line-height:24px}
+.brand span{font-size:12.5px;color:var(--muted);letter-spacing:.04em;line-height:24px}
+.score{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);line-height:24px}
 .score b{font-variant-numeric:tabular-nums;font-weight:650}
 .score .arrow{color:var(--muted)}
 nav{display:flex;gap:2px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{
   background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);
-  font:inherit;font-size:14px;padding:9px 13px;cursor:pointer;white-space:nowrap;border-radius:0;
+  font:inherit;font-size:14px;line-height:22px;padding:9px 13px;cursor:pointer;white-space:nowrap;border-radius:0;
 }
 nav button:hover{color:var(--ink)}
 nav button.on{color:var(--ac);border-bottom-color:var(--ac);font-weight:600}
@@ -46,7 +54,7 @@ nav button.on{color:var(--ac);border-bottom-color:var(--ac);font-weight:600}
 /* 注意：main 與 footer 都帶 .wrap，class 優先權高於標籤選擇器，
    所以垂直內距必須寫在 main.wrap / footer.wrap 上，否則會被 .wrap 的 padding 蓋掉。
    這裡只設上下，左右仍交給 .wrap（含 RWD 的 14px）。 */
-main.wrap{padding-top:30px;padding-bottom:72px}
+main.wrap{margin-top:-1px;padding-top:31px;padding-bottom:72px}
 .view{display:none}
 .view.on{display:block}
 
