@@ -515,6 +515,8 @@ const TTS = (() => {
   const PREFERRED = /\b(samantha|ava|allison|susan|joelle|zira|aria|jenny|google us english|siri)\b/i;
 
   let voiceName = null, cur = null, started = false, guard = null, keep = null, warned = false;
+  // 指定語音那次啞掉過之後，下一次點擊就直接用系統預設語音（見 run() 的 bare）
+  let preferBare = false;
 
   function pickVoice(){
     const all = synth.getVoices();
@@ -537,8 +539,9 @@ const TTS = (() => {
   pickVoice();
   // 語音清單在 Chrome 和 iOS Safari 都是非同步載入的，載好之後要再挑一次
   try{ synth.addEventListener('voiceschanged', pickVoice); }catch(e){ synth.onvoiceschanged = pickVoice; }
-  // 上一個頁面若留下沒唸完的語音，iOS 會一直卡在 speaking 狀態，之後怎麼呼叫都不出聲
-  try{ synth.cancel(); }catch(e){}
+  /* 上一個頁面若留下沒唸完的語音，iOS 會一直卡在 speaking 狀態，之後怎麼呼叫都不出聲。
+     但「閒置時的 cancel()」本身就是個地雷（見下面 stop()），所以只在真的有殘留時才清。 */
+  try{ if(synth.speaking || synth.pending) synth.cancel(); }catch(e){}
 
   // 只記語音「名字」而不是語音物件：iOS 會在背景重建整份語音清單，
   // 把過期的物件塞進 utterance.voice，speak() 不會報錯但也完全不出聲。
@@ -559,9 +562,13 @@ const TTS = (() => {
     if(keep){ clearInterval(keep); keep = null; }
     if(cur){ cur.classList.remove('on'); cur = null; }
   }
+  /* 關鍵：cancel() 只在真的有東西在播時才呼叫。
+     閒置時呼叫 cancel()，iOS 與 Chrome 都會把同一個 tick 裡接著送出的 speak() 一起丟掉，
+     而 speak() 又必須同步留在使用者的點擊事件裡才不會被 iOS 擋下 —— 兩個條件互相衝突，
+     手機上「按了完全沒聲音」就是這樣來的。 */
   function stop(){
     clear();
-    try{ synth.cancel(); }catch(e){}
+    if(synth.speaking || synth.pending){ try{ synth.cancel(); }catch(e){} }
   }
 
   /* bare = 退而求其次的那次重試：不指定語音、不調語速，整個交給系統預設。
@@ -587,18 +594,27 @@ const TTS = (() => {
     };
     const done = () => { if(cur === btn) clear(); };
     const t0 = Date.now();
+    /* 第一次嘗試啞掉後的處理。非 iOS 可以當場換系統預設語音重試；
+       iOS 的重試是由計時器／事件回呼送出的，不在使用者手勢裡，speak() 會被直接丟掉，
+       所以只記下 preferBare，等使用者下一次點擊時在手勢裡用系統預設語音重來。 */
+    const retry = () => {
+      preferBare = true;
+      clear();
+      if(!IOS){ run(text, btn, true); return; }
+      if(!warned){ warned = true; toast(hint()); }
+    };
     /* 手機上最常見的啞掉方式：speak() 之後 onstart 根本沒來，onend 立刻就到，
        沒有任何錯誤、也沒有聲音。只要「沒開始過」又「結束得太快」就當成失敗處理。 */
     u.onend = () => {
       const dud = !started && Date.now() - t0 < 250;
-      if(dud && !bare){ clear(); run(text, btn, true); return; }
+      if(dud && !bare){ retry(); return; }
       done();
       if(dud && !warned){ warned = true; toast(hint()); }
     };
     u.onerror = ev => {
       const err = ev && ev.error;
       if(err === 'interrupted' || err === 'canceled'){ done(); return; }   // 是我們自己停的
-      if(!bare){ clear(); run(text, btn, true); return; }                  // 換系統預設語音再試
+      if(!bare){ retry(); return; }                                        // 換系統預設語音再試
       done();
       if(!warned){ warned = true; toast(hint()); }
     };
@@ -612,7 +628,7 @@ const TTS = (() => {
     guard = setTimeout(() => {
       guard = null;
       if(started || synth.speaking || synth.pending) return;
-      if(!bare){ stop(); run(text, btn, true); return; }
+      if(!bare){ retry(); return; }
       clear();
       if(!warned){ warned = true; toast(hint()); }
     }, bare ? 1800 : 1100);
@@ -622,12 +638,17 @@ const TTS = (() => {
     if(!text) return;
     if(btn && btn === cur){ stop(); return; }     // 同一顆再按一次 = 停止
     const busy = synth.speaking || synth.pending;
-    stop();
-    /* iOS 上 cancel() 之後「同一個 tick」再 speak()，新的那句會跟著被丟掉，所以要隔一拍。
-       沒有東西在播的時候一定要同步送出 —— iOS 規定第一次播放必須直接發生在使用者的
-       點擊事件裡，排進 setTimeout 就會被當成非使用者操作而擋掉。 */
-    if(busy && IOS) setTimeout(() => run(text, btn, false), 110);
-    else run(text, btn, false);
+    clear();                                      // 只收拾 UI 與計時器，先不要碰 synth
+    if(busy){
+      /* 真的有東西在播才需要 cancel()，而 cancel() 之後要隔一拍再 speak()，
+         否則 iOS 會把新的那句一起丟掉。這一拍沒有手勢，但此時語音引擎已經是熱的。 */
+      try{ synth.cancel(); }catch(e){}
+      setTimeout(() => run(text, btn, preferBare), IOS ? 110 : 0);
+    } else {
+      /* 沒有東西在播：絕對不要先 cancel()，直接同步送出，
+         讓 speak() 留在使用者的點擊事件裡（iOS 規定第一次播放必須如此）。 */
+      run(text, btn, preferBare);
+    }
   }
 
   return { say, stop, ok:true };
