@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>多益 450 → 800 學習平台</title>
-<meta name="claude:search" content="A 24-week English study platform for TOEIC learners, with a weekly plan, a vocabulary bank showing KK phonetics, all parts of speech, example sentences, usage notes and a word-form table (verb principal parts, noun, adjective, adverb, preposition collocations), a phrase bank, grammar lessons, and progress tracking saved in the browser. Week cards link straight to that week's tasks, words, phrases and grammar unit, and each shows its own geometric flower — a different colour, petal shape and slow rotation for all 24 weeks — whose petals colour in as that week's tasks are checked off. Each week can be ticked off or cleared in one click, and finishing a week fills the screen with petals drifting down like snow. Every word and example sentence in the vocabulary list has a speaker button that reads it aloud in an American English voice, using the browser's built-in speech synthesis. Words are grouped into basic, intermediate and advanced levels across 24 weekly themes. Clean minimal layout in ink and green, with flashcard mode and checkable weekly tasks. Also known as a TOEIC vocabulary and grammar tracker or English study dashboard.">
+<meta name="claude:search" content="A 24-week English study platform for TOEIC learners, with a weekly plan, a vocabulary bank showing KK phonetics, all parts of speech, example sentences, usage notes and a word-form table (verb principal parts, noun, adjective, adverb, preposition collocations), a phrase bank, grammar lessons, and progress tracking saved in the browser. Week cards link straight to that week's tasks, words, phrases and grammar unit, and each shows its own geometric flower — a different colour, petal shape and slow rotation for all 24 weeks — whose petals colour in as that week's tasks are checked off. Each week can be ticked off or cleared in one click, and finishing a week fills the screen with petals drifting down like snow. Every word, phrase and example sentence in the vocabulary and phrase banks has a speaker button that reads it aloud in an American English voice, using the browser's built-in speech synthesis, on desktop and on phones. Words are grouped into basic, intermediate and advanced levels across 24 weekly themes. Clean minimal layout in ink and green, with flashcard mode and checkable weekly tasks. Also known as a TOEIC vocabulary and grammar tracker or English study dashboard.">
 <style>
 :root{
   --bg:#FAF9F6; --card:#FFFFFF; --ink:#23262B; --ink2:#4A4F57; --muted:#868C96;
@@ -151,21 +151,14 @@ label.task span.tg{font-size:11px;color:var(--muted);display:block;margin-top:1p
 }
 .tools input[type=search]:focus{outline:none;border-color:var(--ac3)}
 .tools select{border:1px solid var(--line);border-radius:7px;padding:6px 9px;font:inherit;font-size:13px;background:var(--card);color:var(--ink2)}
-.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.seg button{background:var(--card);border:0;border-right:1px solid var(--line);font:inherit;font-size:12.5px;padding:6px 11px;cursor:pointer;color:var(--muted)}
-.seg button:last-child{border-right:0}
-.seg button.on{background:var(--ac);color:#fff}
 
 /* ---------- vocab ---------- */
 .vlist{display:grid;gap:11px}
 .v{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 17px}
-.v.ok{border-color:#CFE2DC;background:#FDFEFD}
 .vtop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .vw{font-size:19px;font-weight:600;letter-spacing:-.005em}
 .vkk{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--ac);letter-spacing:.01em}
 .vtop .sp{flex:1}
-.vchk{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap}
-.vchk input{accent-color:var(--ac)}
 .vbody{margin-top:11px;border-top:1px solid var(--line2);padding-top:11px}
 .pos{margin-bottom:11px}
 .pos:last-child{margin-bottom:0}
@@ -195,6 +188,13 @@ label.task span.tg{font-size:11px;color:var(--muted);display:block;margin-top:1p
 .spk.mini:hover{border-color:var(--ac3)}
 body.no-tts .spk{display:none}
 @media (prefers-reduced-motion:reduce){.spk.on svg .w1,.spk.on svg .w2{animation:none}}
+/* 觸控裝置沒有 hover，按鈕要大一點才按得準；手機上也看不到 title 提示 */
+@media (hover:none){
+  .spk{width:32px;height:32px}
+  .spk svg{width:16px;height:16px}
+  .spk.mini{width:26px;height:26px;border-color:var(--line);margin-left:6px;vertical-align:-8px}
+  .spk.mini svg{width:13px;height:13px}
+}
 .note{margin-top:11px;background:var(--bg);border:1px solid var(--line2);border-radius:7px;padding:10px 12px;font-size:12.5px;color:var(--ink2);line-height:1.75}
 .note b{color:var(--ac)}
 .hidden-body .vbody,.hidden-body .note{display:none}
@@ -350,8 +350,10 @@ function weekTasks(w){
 
 /* ============ 狀態 ============ */
 const KEY='eng-study-v1';
-let S = {words:{},tasks:{},tab:'home',q:'',lv:'all',wk:'all',st:'all',flip:false,openW:null,openG:null};
+let S = {tasks:{},tab:'home',q:'',lv:'all',wk:'all',flip:false,openW:null,openG:null};
 try{const r=localStorage.getItem(KEY); if(r) Object.assign(S, JSON.parse(r));}catch(e){}
+/* 舊版存過「學會了」的勾選與篩選狀態，功能移除後順手清掉，不要留在 localStorage 裡 */
+if('words' in S || 'st' in S){ delete S.words; delete S.st; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
 
 /* ============ 工具 ============ */
@@ -490,9 +492,9 @@ function tickSnow(){
   else { raf = null; ctx.clearRect(0,0,innerWidth,innerHeight); }
 }
 
-/* ===== 單字發音 =====
+/* ===== 發音 =====
    用瀏覽器內建的語音合成（Web Speech API），不需要外部服務、金鑰或音檔。
-   瀏覽器若不支援就把發音按鈕整個隱藏起來。 */
+   手機上這個 API 有好幾個地雷，處理方式寫在各段註解裡。 */
 const SPK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true">'
   + '<path class="body" d="M8.6 2.3 5.1 5.2H2.6v5.6h2.5l3.5 2.9V2.3Z"/>'
   + '<path class="w1" d="M10.9 6a2.9 2.9 0 0 1 0 4"/>'
@@ -501,46 +503,133 @@ const SPK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true">'
 const TTS = (() => {
   const synth = window.speechSynthesis;
   if(!synth || typeof SpeechSynthesisUtterance === 'undefined') return null;
-  let voice = null, cur = null;
-  // macOS 內建一堆搞笑語音（Bells、Boing、Zarvox…），它們同樣是 en-US 的本機語音，
+
+  // iPadOS 的 userAgent 會自稱 Macintosh，要再看觸控點數才認得出來。
+  // iOS 上的語音合成（含 iPhone 的 Chrome、Edge，它們底層都是 WebKit）行為和桌機差很多。
+  const IOS = /iP(hone|od|ad)/.test(navigator.userAgent)
+           || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  // macOS／iOS 內建一堆搞笑語音（Bells、Boing、Zarvox…），它們同樣是 en-US 的本機語音，
   // 不排掉的話在沒有 Samantha 的機器上就會被挑中，唸出來完全不能當發音範本。
-  const NOVELTY = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|kathy|organ|princess|ralph|fred|bruce|agnes|victoria|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+  const NOVELTY = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|kathy|organ|princess|ralph|fred|bruce|agnes|victoria|superstar|trinoids|whisper|wobble|zarvox|grandma|grandpa|rocko|shelley|sandy|eddy|flo|reed)\b/i;
   const PREFERRED = /\b(samantha|ava|allison|susan|joelle|zira|aria|jenny|google us english|siri)\b/i;
+
+  let voiceName = null, cur = null, started = false, guard = null, keep = null, warned = false;
+
   function pickVoice(){
-    const en = synth.getVoices().filter(v => /^en[-_]?/i.test(v.lang));
+    const all = synth.getVoices();
+    if(!all || !all.length) return;              // 清單還沒載好，等 voiceschanged 或下次播放再挑
+    const en = all.filter(v => /^en[-_]?/i.test(v.lang));
     if(!en.length) return;
     const usable = en.filter(v => !NOVELTY.test(v.name));
     const list = usable.length ? usable : en;
     const score = v => {
       let n = 0;
-      if(/^en[-_]us/i.test(v.lang)) n += 10;   // 單字庫標的是 KK 音標，優先美語
+      if(/^en[-_]us/i.test(v.lang)) n += 10;     // 單字庫標的是 KK 音標，優先美語
       else if(/^en[-_]gb/i.test(v.lang)) n += 4;
-      if(v.localService) n += 3;               // 本機語音較快，離線也能用
+      if(v.localService) n += 3;                 // 本機語音較快，離線也能用
       if(PREFERRED.test(v.name)) n += 8;
+      if(v.default) n += 1;
       return n;
     };
-    voice = list.sort((a,b) => score(b) - score(a))[0];
+    voiceName = list.sort((a,b) => score(b) - score(a))[0].name;
   }
   pickVoice();
-  synth.addEventListener('voiceschanged', pickVoice);   // Chrome 的語音清單是非同步載入的
-  function stop(){
-    synth.cancel();
+  // 語音清單在 Chrome 和 iOS Safari 都是非同步載入的，載好之後要再挑一次
+  try{ synth.addEventListener('voiceschanged', pickVoice); }catch(e){ synth.onvoiceschanged = pickVoice; }
+  // 上一個頁面若留下沒唸完的語音，iOS 會一直卡在 speaking 狀態，之後怎麼呼叫都不出聲
+  try{ synth.cancel(); }catch(e){}
+
+  // 只記語音「名字」而不是語音物件：iOS 會在背景重建整份語音清單，
+  // 把過期的物件塞進 utterance.voice，speak() 不會報錯但也完全不出聲。
+  function voiceObj(){
+    if(!voiceName) pickVoice();
+    if(!voiceName) return null;
+    const all = synth.getVoices();
+    return (all && all.find(v => v.name === voiceName)) || null;
+  }
+
+  // 真的放不出聲音時給一句有用的提示：iPhone 絕大多數是側邊靜音鍵沒關
+  const hint = () => IOS
+    ? '沒有聲音？請關掉手機側邊的靜音鍵，音量也調大一點'
+    : '這個瀏覽器目前無法播放發音，換 Chrome 或 Safari 試試';
+
+  function clear(){
+    if(guard){ clearTimeout(guard); guard = null; }
+    if(keep){ clearInterval(keep); keep = null; }
     if(cur){ cur.classList.remove('on'); cur = null; }
   }
+  function stop(){
+    clear();
+    try{ synth.cancel(); }catch(e){}
+  }
+
+  /* bare = 退而求其次的那次重試：不指定語音、不調語速，整個交給系統預設。
+     手機上最常見的失敗就是指定了一個裝置當下用不了的語音。 */
+  function run(text, btn, bare){
+    const u = new SpeechSynthesisUtterance(text);
+    const v = bare ? null : voiceObj();
+    if(v) u.voice = v;
+    u.lang = (v && v.lang) || 'en-US';
+    u.rate = bare ? 1 : 0.92;                    // 稍慢，聽得清楚每個音節
+    u.pitch = 1; u.volume = 1;
+    started = false;
+
+    u.onstart = () => {
+      started = true;
+      if(guard){ clearTimeout(guard); guard = null; }
+      // 桌機與 Android 的 Chrome 唸超過約 15 秒會自己斷掉，用 pause/resume 續命。
+      // iOS 不吃這招，反而會把正在唸的語音弄停，所以只在非 iOS 掛這個計時器。
+      if(!IOS && !keep) keep = setInterval(() => {
+        if(synth.speaking && !synth.paused){ synth.pause(); synth.resume(); }
+        else if(!synth.speaking){ clearInterval(keep); keep = null; }
+      }, 9000);
+    };
+    const done = () => { if(cur === btn) clear(); };
+    const t0 = Date.now();
+    /* 手機上最常見的啞掉方式：speak() 之後 onstart 根本沒來，onend 立刻就到，
+       沒有任何錯誤、也沒有聲音。只要「沒開始過」又「結束得太快」就當成失敗處理。 */
+    u.onend = () => {
+      const dud = !started && Date.now() - t0 < 250;
+      if(dud && !bare){ clear(); run(text, btn, true); return; }
+      done();
+      if(dud && !warned){ warned = true; toast(hint()); }
+    };
+    u.onerror = ev => {
+      const err = ev && ev.error;
+      if(err === 'interrupted' || err === 'canceled'){ done(); return; }   // 是我們自己停的
+      if(!bare){ clear(); run(text, btn, true); return; }                  // 換系統預設語音再試
+      done();
+      if(!warned){ warned = true; toast(hint()); }
+    };
+
+    if(btn){ cur = btn; btn.classList.add('on'); }
+    try{ synth.speak(u); }
+    catch(e){ clear(); if(!warned){ warned = true; toast(hint()); } return; }
+
+    /* 有些手機瀏覽器的 speak() 既不報錯也不出聲（語音檔還沒下載完、語音物件過期）。
+       給它一點時間，沒開始就改用系統預設語音再試一次，兩次都啞掉才提示使用者。 */
+    guard = setTimeout(() => {
+      guard = null;
+      if(started || synth.speaking || synth.pending) return;
+      if(!bare){ stop(); run(text, btn, true); return; }
+      clear();
+      if(!warned){ warned = true; toast(hint()); }
+    }, bare ? 1800 : 1100);
+  }
+
   function say(text, btn){
     if(!text) return;
-    if(btn && btn === cur){ stop(); return; }            // 同一顆再按一次 = 停止
+    if(btn && btn === cur){ stop(); return; }     // 同一顆再按一次 = 停止
+    const busy = synth.speaking || synth.pending;
     stop();
-    const u = new SpeechSynthesisUtterance(text);
-    if(voice) u.voice = voice;
-    u.lang = voice ? voice.lang : 'en-US';
-    u.rate = 0.92;                                       // 稍慢，聽得清楚每個音節
-    const done = () => { if(cur === btn){ btn && btn.classList.remove('on'); cur = null; } };
-    u.onend = done; u.onerror = done;
-    if(btn){ cur = btn; btn.classList.add('on'); }
-    if(synth.paused) synth.resume();
-    synth.speak(u);
+    /* iOS 上 cancel() 之後「同一個 tick」再 speak()，新的那句會跟著被丟掉，所以要隔一拍。
+       沒有東西在播的時候一定要同步送出 —— iOS 規定第一次播放必須直接發生在使用者的
+       點擊事件裡，排進 setTimeout 就會被當成非使用者操作而擋掉。 */
+    if(busy && IOS) setTimeout(() => run(text, btn, false), 110);
+    else run(text, btn, false);
   }
+
   return { say, stop, ok:true };
 })();
 
@@ -605,15 +694,11 @@ TABS.forEach(([k,label])=>{
 /* ============ 總覽 ============ */
 function renderHome(){
   const v=document.getElementById('v-home');
-  const learned=VOCAB.filter(x=>S.words[x.w]).length;
-  const byLv=[1,2,3].map(l=>{
-    const all=VOCAB.filter(x=>x.lv===l), got=all.filter(x=>S.words[x.w]).length;
-    return {l,n:all.length,got};
-  });
   const taskAll=[], taskDone=[];
   for(let w=1;w<=24;w++){const x=weekDone(w); taskAll.push(x.n); taskDone.push(x.d);}
   const tA=taskAll.reduce((a,b)=>a+b,0), tD=taskDone.reduce((a,b)=>a+b,0);
   const cw=curWeek();
+  const cwx=weekDone(cw), dw=doneWeeks();
   const g=GRAMMAR.find(x=>x.wk===cw);
   const vc=VOCAB.filter(x=>x.wk===cw);
 
@@ -626,8 +711,8 @@ function renderHome(){
     </div>
     <div class="stats">
       <div class="stat"><div class="k"><span>整體任務完成</span><b>${pct(tD,tA)}%</b></div><div class="bar"><i style="width:${pct(tD,tA)}%"></i></div></div>
-      <div class="stat"><div class="k"><span>單字已學會</span><b>${learned} / ${VOCAB.length}</b></div><div class="bar"><i style="width:${pct(learned,VOCAB.length)}%"></i></div></div>
-      ${byLv.map(b=>`<div class="stat"><div class="k"><span>${LV[b.l]}單字</span><b>${b.got} / ${b.n}</b></div><div class="bar"><i style="width:${pct(b.got,b.n)}%"></i></div></div>`).join('')}
+      <div class="stat"><div class="k"><span>完成週數</span><b>${dw} / 24</b></div><div class="bar"><i style="width:${pct(dw,24)}%"></i></div></div>
+      <div class="stat"><div class="k"><span>本週任務（第 ${cw} 週）</span><b>${cwx.d} / ${cwx.n}</b></div><div class="bar"><i style="width:${cwx.p}%"></i></div></div>
     </div>`;
   v.appendChild(hero);
 
@@ -740,9 +825,8 @@ function renderWeek(){
 /* ============ 單字庫 ============ */
 function renderVocab(){
   const v=document.getElementById('v-vocab'); v.innerHTML='';
-  const learned=VOCAB.filter(x=>S.words[x.w]).length;
   const head=el('div');
-  head.innerHTML=`<h2 class="sec">單字庫<span class="n">共 ${VOCAB.length} 字 · 已學會 ${learned} 字</span></h2>`;
+  head.innerHTML=`<h2 class="sec">單字庫<span class="n">共 ${VOCAB.length} 字 · 點喇叭可聽發音</span></h2>`;
   v.appendChild(head);
 
   const tools=el('div','tools');
@@ -752,17 +836,10 @@ function renderVocab(){
       <option value="all">全部等級</option><option value="1">基礎</option><option value="2">中階</option><option value="3">高階</option>
     </select>
     <select id="fwk"><option value="all">全部週次</option>${Array.from({length:24},(_,i)=>`<option value="${i+1}">第 ${i+1} 週 · ${WEEK_THEME[i]}</option>`).join('')}</select>
-    <div class="seg">
-      <button data-st="all">全部</button><button data-st="no">未學會</button><button data-st="yes">已學會</button>
-    </div>
     <button class="btn" id="flip">${S.flip?'顯示解釋':'遮住解釋（卡片模式）'}</button>`;
   v.appendChild(tools);
   tools.querySelector('#flv').value=S.lv;
   tools.querySelector('#fwk').value=S.wk;
-  tools.querySelectorAll('.seg button').forEach(b=>{
-    if(b.dataset.st===S.st) b.classList.add('on');
-    b.onclick=()=>{S.st=b.dataset.st;save();render();};
-  });
   const qi=tools.querySelector('#q');
   qi.oninput=e=>{S.q=e.target.value; save(); drawList();};
   tools.querySelector('#flv').onchange=e=>{S.lv=e.target.value;save();drawList();};
@@ -788,8 +865,6 @@ function renderVocab(){
     const rows=VOCAB.filter(x=>{
       if(S.lv!=='all' && x.lv!==+S.lv) return false;
       if(S.wk!=='all' && x.wk!==+S.wk) return false;
-      if(S.st==='yes' && !S.words[x.w]) return false;
-      if(S.st==='no' && S.words[x.w]) return false;
       if(q){
         const hay=(x.w+' '+x.pos.map(p=>p.zh).join(' ')+' '+x.note).toLowerCase();
         if(!hay.includes(q)) return false;
@@ -799,8 +874,7 @@ function renderVocab(){
     list.innerHTML='';
     if(!rows.length){ list.appendChild(el('div','empty','沒有符合條件的單字')); return; }
     rows.forEach(x=>{
-      const on=!!S.words[x.w];
-      const c=el('div','v'+(on?' ok':''));
+      const c=el('div','v');
       c.innerHTML=`
         <div class="vtop">
           <span class="vw">${esc(x.w)}</span>
@@ -809,7 +883,6 @@ function renderVocab(){
           <span class="sp"></span>
           <span class="badge l${x.lv}">${LV[x.lv]}</span>
           <span class="badge">W${x.wk}</span>
-          <label class="vchk"><input type="checkbox" ${on?'checked':''}>學會了</label>
         </div>
         <div class="flip">▸ 顯示解釋</div>
         <div class="vbody">
@@ -820,11 +893,6 @@ function renderVocab(){
           ${formsHTML(x.w)}
         </div>
         <div class="note">${x.note.replace(/【([^】]+)】/g,'<b>【$1】</b>')}</div>`;
-      c.querySelector('.vchk input').onchange=e=>{
-        if(e.target.checked) S.words[x.w]=1; else delete S.words[x.w];
-        save(); c.classList.toggle('ok',e.target.checked);
-        head.querySelector('.n').textContent=`共 ${VOCAB.length} 字 · 已學會 ${VOCAB.filter(y=>S.words[y.w]).length} 字`;
-      };
       c.querySelector('.flip').onclick=()=>c.classList.add('reveal');
       list.appendChild(c);
     });
@@ -836,7 +904,7 @@ function renderVocab(){
 function renderPhrase(){
   const v=document.getElementById('v-phrase'); v.innerHTML='';
   const head=el('div');
-  head.innerHTML=`<h2 class="sec">片語庫<span class="n">共 ${PHRASES.length} 則 · 多益高頻片語動詞與固定搭配</span></h2>`;
+  head.innerHTML=`<h2 class="sec">片語庫<span class="n">共 ${PHRASES.length} 則 · 多益高頻片語動詞與固定搭配 · 點喇叭可聽發音</span></h2>`;
   v.appendChild(head);
 
   const tools=el('div','tools');
@@ -871,13 +939,14 @@ function renderPhrase(){
       c.innerHTML=`
         <div class="vtop">
           <span class="vw" style="font-size:17px">${esc(x.p)}</span>
+          ${spkBtn(x.p)}
           <span class="vkk">${esc(x.kk)}</span>
           <span class="sp"></span>
           <span class="badge l${x.lv}">${LV[x.lv]}</span><span class="badge">W${x.wk}</span>
         </div>
         <div class="vbody">
           <div class="posl" style="margin-bottom:5px">片語<em>${esc(x.zh)}</em></div>
-          <div class="ex">${esc(x.ex)}<span class="zh">${esc(x.exzh)}</span></div>
+          <div class="ex">${esc(x.ex)}${spkBtn(x.ex,true)}<span class="zh">${esc(x.exzh)}</span></div>
         </div>
         <div class="note">${esc(x.note)}</div>`;
       list.appendChild(c);
@@ -991,7 +1060,7 @@ function render(){
 }
 
 /* 版本更新時保留目前畫面狀態 */
-window.claude?.hot?.snapshot?.(()=>({tab:S.tab,q:S.q,lv:S.lv,wk:S.wk,st:S.st,flip:S.flip,openW:S.openW,openG:S.openG,pq:S.pq,pwk:S.pwk}));
+window.claude?.hot?.snapshot?.(()=>({tab:S.tab,q:S.q,lv:S.lv,wk:S.wk,flip:S.flip,openW:S.openW,openG:S.openG,pq:S.pq,pwk:S.pwk}));
 /* 發音鈕用事件委派，清單重繪後不必重新綁定；
    stopPropagation 是為了不要連帶觸發卡片上的其他點擊行為。 */
 if(!TTS) document.body.classList.add('no-tts');
