@@ -27,12 +27,15 @@
         white-space:pre-wrap; word-break:break-all; margin:0; }
   #log .t{ color:#8a9793; } #log .ok{ color:#17795e; } #log .bad{ color:#b4231d; } #log .hi{ color:#8a5a00; }
   ol{ margin:6px 0 0; padding-left:20px; font-size:13px; color:#5c6b66; }
+  #out{ display:none; width:100%; height:180px; margin-top:10px; padding:8px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+        font-size:12px; border:1px solid var(--line); border-radius:8px; background:#fbfcfb; color:var(--ink); }
+  #out.on{ display:block; }
   li{ margin:3px 0; }
 </style>
 </head>
 <body>
 <h1>發音診斷</h1>
-<p class="sub">依序點下面四顆測試按鈕，把畫面最底下的「紀錄」整段截圖給我。</p>
+<p class="sub">依序點下面四顆測試按鈕，最後按「複製結果」，把內容貼回對話裡給我。</p>
 
 <section>
   <h2>一、裝置</h2>
@@ -50,6 +53,7 @@
   <button id="b1b" class="alt">①b 播一段音檔（&lt;audio&gt;，不受靜音鍵影響）</button>
   <button id="b2">② 唸 "hello"（系統預設語音）</button>
   <button id="b3">③ 唸 "hello"（指定 en-US 語音）</button>
+  <button id="b5">複製結果（貼回對話給我）</button>
   <button id="b4" class="ghost">清除紀錄</button>
   <ol>
     <li>①、①b 都沒聲音 → 音量沒開，或聲音跑到藍牙耳機之類的別處</li>
@@ -61,6 +65,7 @@
 <section>
   <h2>四、紀錄</h2>
   <div id="log">（還沒有紀錄）</div>
+  <textarea id="out" readonly></textarea>
 </section>
 
 <script>
@@ -214,7 +219,40 @@ function speakTest(useVoice){
 }
 document.getElementById('b2').onclick = function(){ speakTest(false); };
 document.getElementById('b3').onclick = function(){ speakTest(true); };
-document.getElementById('b4').onclick = function(){ lines = []; logEl.textContent = '（已清除）'; t0 = Date.now(); };
+document.getElementById('b4').onclick = function(){
+  lines = []; logEl.textContent = '（已清除）'; t0 = Date.now();
+  document.getElementById('out').classList.remove('on');
+};
+
+/* ---- 複製結果 ----
+   手機上要把這麼長的紀錄截圖很麻煩，而且常常截不完整，
+   所以把三個表格和紀錄合成一段純文字，一鍵複製貼回對話就好。 */
+function report(){
+  var out = ['=== 發音診斷結果 ==='];
+  [['一、裝置','env'], ['二、API 與語音清單','api']].forEach(function(sec){
+    out.push('', '【' + sec[0] + '】');
+    [].forEach.call(document.getElementById(sec[1]).rows, function(r){
+      out.push(r.cells[0].textContent + '：' + r.cells[1].textContent);
+    });
+  });
+  out.push('', '【三、紀錄】', logEl.innerText || logEl.textContent);
+  return out.join('\n');
+}
+document.getElementById('b5').onclick = function(){
+  var txt = report();
+  var ta = document.getElementById('out');
+  ta.value = txt;
+  var ok = function(){ log('已複製，直接貼回對話裡給我就好', 'ok'); };
+  var fail = function(){
+    ta.classList.add('on');
+    ta.focus(); ta.select();
+    try{ ta.setSelectionRange(0, txt.length); }catch(e){}
+    log('自動複製沒成功，請長按下面的文字框全選後複製', 'hi');
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(ok, fail);
+  } else { fail(); }
+};
 </script>
 </body>
 </html>
