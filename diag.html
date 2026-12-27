@@ -32,7 +32,7 @@
 </head>
 <body>
 <h1>發音診斷</h1>
-<p class="sub">依序點下面三顆按鈕，把畫面最底下的「紀錄」整段截圖給我。</p>
+<p class="sub">依序點下面四顆測試按鈕，把畫面最底下的「紀錄」整段截圖給我。</p>
 
 <section>
   <h2>一、裝置</h2>
@@ -46,13 +46,15 @@
 
 <section>
   <h2>三、測試</h2>
-  <button id="b1" class="alt">① 嗶一聲（測喇叭／靜音鍵，不用語音合成）</button>
+  <button id="b1" class="alt">① 嗶一聲（WebAudio，會被 iPhone 靜音鍵消音）</button>
+  <button id="b1b" class="alt">①b 播一段音檔（&lt;audio&gt;，不受靜音鍵影響）</button>
   <button id="b2">② 唸 "hello"（系統預設語音）</button>
   <button id="b3">③ 唸 "hello"（指定 en-US 語音）</button>
   <button id="b4" class="ghost">清除紀錄</button>
   <ol>
-    <li>① 沒聲音 → 是音量或 iPhone 側邊靜音鍵，跟程式無關</li>
-    <li>① 有、②③ 沒有 → 語音合成本身的問題</li>
+    <li>①、①b 都沒聲音 → 音量沒開，或聲音跑到藍牙耳機之類的別處</li>
+    <li>①b 有、① 沒有 → iPhone 側邊的靜音鍵開著；語音合成和 ① 走同一條通道，會一起被消音，把靜音鍵關掉就好</li>
+    <li>①、①b 都有、②③ 沒有 → 跟音量無關，是語音合成本身的問題</li>
   </ol>
 </section>
 
@@ -154,6 +156,23 @@ document.getElementById('b1').onclick = function(){
     if(ctx.state === 'suspended' && ctx.resume){ ctx.resume().then(go)['catch'](function(e){ log('resume 失敗：' + e, 'bad'); }); }
     else { go(); }
   }catch(e){ log('嗶聲失敗：' + e, 'bad'); }
+};
+
+/* ---- ①b 用 <audio> 播一段音檔 ----
+   <audio> 走的是媒體通道，iPhone 側邊的靜音鍵不會把它消音；
+   WebAudio 和語音合成則會。兩者一比就能把「靜音鍵」和「音量沒開」分開。 */
+var BEEP_WAV = 'data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAPAACAgIGBgYB+fHp7foGFiIeEfnh0dHh/h42Pi4N5cG1weYWPlZOLfXBoZ29+jZmclYZ0ZmBlc4eZoqCSfWhbWmZ8k6SpoIpxW1JZbYihr62afmJPTV15mLC3q49uUkVMZompvLqjf1tDP1J1nLrEtpVsSDhAXomxyMesglY4MkdwoMTSw5xrQCszVoi41dS3hVEsJDxros7fz6NqOB4mTYa+4eHBiU4lGjNmotLl1qhsNxsiSYO73+LDjFEmGjFjn9Dl16twOhwhRoC53uPFj1QoGi9gnM7l2a5zPB0gRHy23eTIk1cpGi1dmczl2rF2Ph4eQXmz3OTKllorGitalsrk3LN5QR4ePnax2uXMmV0tGilXk8jk3bZ8RCAdPHOu2eXOnGAvGihUj8Xj3rmARiEcOnCr1+XQn2MxGiZRjMPi37uDSSIbN2yo1uXSomYzGiVOicHh4b6GTCMbNWml1ObUpWk1GyNMhr7h4cGJTiUaM2ai0uXWqGw3GyJJg7vf4sOMUSYaMWOf0OXXq3A6HCFGgLne48WPVCgaL2CczuXZrnM8HSBEfLbd5MiTVykaLV2ZzOXasXY+Hh5BebPc5MqWWisaK1qWyuTcs3lBHh4+drHa5cyZXS0aKVeTyOTdtnxEIB08c67Z5c6cYC8aKFSPxePeuYBGIRw6cKvX5dCfYzEaJlGMw+Lfu4NJIhs3bKjW5dKiZjMaJU6JweHhvoZMIxs1aaXU5tSlaTUbI0yGvuHhwYlOJRozZqLS5daobDcbIkmDu9/iw4xRJhoxY5/Q5dercDocIUZ/ud7jxY9UKBovYJzO5dmuczwdIER8tt3kyJNXKRotXZnM5dqxdj4eHkF5s9zkypZaKxorWpbK5NyzeUEeHj52sdrlzJldLRopV5PI5N22fEQgHTxzrtnlzpxgLxooVI/F4965gEYhHDpwq9fl0J9jMRomUYzD4t+7g0kiGzdsqNbl0qJmMxolTonB4eG+hkwjGzVppdTm1KVpNRsjTIa+4eHBiU4lGjNmotLl1qhsNxsiSYO73+LDjFEmGjFjn9Dl16twOhwhRoC53uPFj1QoGi9gnM7l2a5zPB0gRHy23eTIk1cpGi1dmczl2rF2Ph4eQXmz3OTKllorGitalsrk3LN5QR4ePnax2uXMmV0tGilXk8jk3bZ8RCAdPHOu2eXOnGAvGihUj8Xj3rmARiEcOnCr1+XQn2MxGiZRjMPi37uDSSIbN2yo1uXSomYzGiVOicHh4b6GTCMbNWml1ObUpWk1GyNMhr7h4cGJTiUaM2ai0uXWqGw3GyJJg7vf4sOMUSYaMWOf0OXXq3A6HCFGf7ne48WPVCgaL2CczuXZrnM8HSBEfLbd5MiTVykaLV2ZzOXasXY+Hh5BebPc5MqWWisaK1qWyuTcs3lBHh4+drHa5cyZXS0aKVeTyOTdtnxEIB08c67Z5c6cYC8aKFSPxePeuX9GIRw6cKvX5dCfYzEaJlGMw+Lfu4NKJB46babR4M2gaDkjLVOIudbUtoVTMSpBbZ7F0sSebkUxOFiEr8jIr4dcPjdJbpe4xbqbc1A+Q12Cpbu8qIdkS0RSb5Gst6+Xd1tMT2J/nK6voYdrV1JccoyhqqSSemVZW2l+k6GjmIZyZF9mdYeWnZmNfW5mZ3B+jJSWj4R4b2xweYOMj42Hf3dzdHh+hIiIhoF9enp7foCCgoGAf4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgH9+fX1/gYSFhYJ+eXd3e4GHi4yIgHhycHN8ho+TkId7cGlrc4GPmJmRgnJmYml4ipmgm415Z1xebIGWpKaahW1bVV5zjaOtqJR4XlBRY3+dsLOkiGhQSFNukK27tJt4V0NEWn2ivMGvjGRFOkdokbbIwaN4UDc3UHunx866kWE7LTphkr7Vzqx6SSspRnes0tzGl18yHy5ZksXh27V8RCAdPHOu2eXOnGAvGihUj8Xj3rl/RiEcOnCr1+XQn2MxGiZRjMPi37uDSSIbN2yo1uXSomYzGiVOicHh4b6GTCMbNWml1ObUpWk1GyNMhr7h4cGJTiUaM2ai0uXWqGw3GyJJg7vf4sOMUSYaMWOf0OXXq3A6HCFGgLne48WPVCgaL2CczuXZrnM8HSBEfLbd5MiTVykaLV2ZzOXasXY+Hh5BebPc5MqWWisaK1qWyuTcs3lBHh4+drHa5cyZXS0aKVeTyOTdtnxEIB08c67Z5c6cYC8aKFSPxePeuYBGIRw6cKvX5dCfYzEaJlGMw+Lfu4NJIhs3bKjW5dKiZjMaJU6JweHhvoZMIxs1aaXU5tSlaTUbI0yGvuHhwYlOJRozZqLS5daobDcbIkmDu9/iw4xRJhoxY5/Q5dercDocIUZ/ud7jxY9UKBovYJzO5dmuczwdIER8tt3kyJNXKRotXZnM5dqxdj4eHkF5s9zkypZaKxorWpbK5NyzeUEeHj52sdrlzJldLRopV5PI5N22fEQgHTxzrtnlzpxgLxooVI/F4965gEYhHDpwq9fl0J9jMRomUYzD4t+7g0kiGzdsqNbl0qJmMxolTonB4eG+hkwjGzVppdTm1KVpNRsjTIa+4eHBiU4lGjNmotLl1qhsNxsiSYO73+LDjFEmGjFjn9Dl16twOhwhRoC53uPFj1QoGi9gnM7l2a5zPB0gRHy23eTIk1cpGi1dmczl2rF2Ph4eQXmz3OTKllorGitalsrk3LN5QR4ePnax2uXMmV0tGilXk8jk3bZ8RCAdPHOu2eXOnGAvGihUj8Xj3rl/RiEcOnCr1+XQn2MxGiZRjMPi37uDSSIbN2yo1uXSomYzGiVOicHh4b6GTCMbNWml1ObUpWk1GyNMhr7h4cGJTiUaM2ai0uXWqGw3GyJJg7vf4sOMUSYaMWOf0OXXq3A6HCFGf7ne48WPVCgaL2CczuXZrnM8HSBEfLbd5MiTVykaLV2ZzOXasXY+Hh5BebPc5MqWWisaK1qWyuTcs3lBHh4+drHa5cyZXS0aKVeTyOTdtnxEIB08c67Z5c6cYC8aKFSPxePeuYBGIRw6cKvX5dCfYzEaJlGMw+Lfu4NJIhs3bKjW5dKiZjMaJU6JweHhvoZMIxs1aaXU5tSlaTUbI0yGvuHhwYlOJRozZqLS5daobDcbIkmDu9/iw4xRJhoxY5/Q5dercDocIUZ/ud7jxY9UKBovYJzO5dmuczwdIER8tt3kyJNXKRotXZnM5dqxdj4eHkF5stnhx5VcMCAxXZTD29OuekgrKkd3qczUv5RjPC07X4+4zcepfVM4N052ob/Ht5NqSTtFY4qtwLykf1xFQ1Z2mbO6rZFwVEhPZ4aisrCdgWVSUF53kqatpI51X1ZbbIOZpaSXgm1fXWZ4jJqfmYt5amNmcoGQmJePgnRsanB6ho+Sj4Z8dHByeICHi4uHgXt4d3p+gYSFg4F/fn5+f4CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+document.getElementById('b1b').onclick = function(){
+  log('─── ①b 播放音檔（<audio>）───');
+  try{
+    var a = new Audio(BEEP_WAV);
+    a.volume = 1;
+    a.onplay  = function(){ log('play 事件：開始播放', 'ok'); };
+    a.onended = function(){ log('播放完畢（有沒有聽到兩聲嗶？）', 'ok'); };
+    a.onerror = function(){ log('播放失敗 code=' + (a.error && a.error.code), 'bad'); };
+    var pr = a.play();
+    if(pr && pr['catch']) pr['catch'](function(e){ log('play() 被擋下：' + e.name + ' - ' + e.message, 'bad'); });
+  }catch(e){ log('音檔播放失敗：' + e, 'bad'); }
 };
 
 /* ---- ②③ 語音合成 ---- */
